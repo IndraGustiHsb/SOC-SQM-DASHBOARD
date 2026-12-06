@@ -422,6 +422,8 @@ function normalizeUploadedRows(rawRows,mode){
   row.dt=parseDate(String(row['15 Minutes']??source[headers.find(h=>normalizedHeaderKey(h)==='15minutes')]),mode);
   return row;
  }).filter(r=>Number.isFinite(r.dt.getTime()));
+ const emptyMetrics=metricColumns.filter(key=>!normalized.some(row=>row[key]!==null&&row[key]!==undefined&&String(row[key]).trim()!==''&&Number.isFinite(Number(row[key]))));
+ if(emptyMetrics.length)throw new Error('Upload dihentikan karena kolom KPI berikut tidak memiliki satu pun nilai numerik: '+emptyMetrics.join(', ')+'. Periksa isi CSV sebelum upload ulang.');
  if(mode==='wilayah')normalized=normalizeLocationHierarchy(normalized);
  return normalized;
 }
