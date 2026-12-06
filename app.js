@@ -383,19 +383,43 @@ function uploadStatus(message,type=''){
  const el=document.getElementById('uploadStatus');if(!el)return;
  el.textContent=message;el.classList.toggle('is-success',type==='success');el.classList.toggle('is-error',type==='error');
 }
+function normalizedHeaderKey(value){return String(value??'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+function normalizeMetricColumns(source){
+ const row={...source},keys=Object.keys(source||{}),lookup=new Map(keys.map(key=>[normalizedHeaderKey(key),key]));
+ const aliases={
+  'Total Traffic(Byte)':['Total Traffic(Byte)','Total Traffic (Byte)','Total Traffic(Byte)'],
+  'Downlink TCP Retransmission Rate(%)':['Downlink TCP Retransmission Rate(%)','DL TCP Retransmission Rate(%)'],
+  'Uplink TCP Retransmission Rate(%)':['Uplink TCP Retransmission Rate(%)','UL TCP Retransmission Rate(%)'],
+  'TCP Connection Success Rate (Included RST)(%)':['TCP Connection Success Rate (Included RST)(%)','TCP Connection Success Rate(%)'],
+  'Downlink TCP Packet Loss Rate(%)':['Downlink TCP Packet Loss Rate(%)','DL TCP Packet Loss Rate(%)'],
+  'Uplink TCP Packet Loss Rate(%)':['Uplink TCP Packet Loss Rate(%)','UL TCP Packet Loss Rate(%)'],
+  'E2E Delay(ms)':['E2E Delay(ms)','E2E Delay (ms)'],
+  'SYN ACK-ACK Delay(ms)':['SYN ACK-ACK Delay(ms)','SYN ACK-ACK Delay (ms)','SYN ACK ACK Delay(ms)'],
+  'SYN-SYN ACK Delay(ms)':['SYN-SYN ACK Delay(ms)','SYN-SYN ACK Delay (ms)','SYN SYN ACK Delay(ms)']
+ };
+ Object.entries(aliases).forEach(([canonical,names])=>{
+  if(row[canonical]!==undefined)return;
+  const found=names.map(name=>lookup.get(normalizedHeaderKey(name))).find(Boolean);
+  if(found)row[canonical]=source[found];
+ });
+ return row;
+}
 function normalizeUploadedRows(rawRows,mode){
  const required=mode==='sgw'?['15 Minutes','SGW','Total Traffic(TB)']:['15 Minutes','REGION','BRANCH','KABUPATEN','CIRCLE','Total Traffic(Byte)'];
- const headers=rawRows.meta?.fields||Object.keys(rawRows.data?.[0]||{});
- const missing=required.filter(h=>!headers.includes(h));
+ const headers=rawRows.meta?.fields||Object.keys(rawRows.data?.[0]||{}),headerKeys=new Set(headers.map(normalizedHeaderKey));
+ const missing=required.filter(h=>!headerKeys.has(normalizedHeaderKey(h)));
  if(missing.length)throw new Error('Kolom wajib tidak ditemukan: '+missing.join(', '));
- let normalized=rawRows.data.filter(x=>x['15 Minutes']).map(x=>{
-  const row={...x};
+ const metricColumns=['Downlink TCP Retransmission Rate(%)','Uplink TCP Retransmission Rate(%)','TCP Connection Success Rate (Included RST)(%)','Downlink TCP Packet Loss Rate(%)','Uplink TCP Packet Loss Rate(%)','E2E Delay(ms)','SYN ACK-ACK Delay(ms)','SYN-SYN ACK Delay(ms)'];
+ const missingMetrics=metricColumns.filter(h=>!headerKeys.has(normalizedHeaderKey(h))&&!({ 'TCP Connection Success Rate (Included RST)(%)':['TCP Connection Success Rate(%)'] }[h]||[]).some(alias=>headerKeys.has(normalizedHeaderKey(alias))));
+ if(missingMetrics.length)throw new Error('Upload dihentikan agar KPI tidak tersimpan kosong. Kolom KPI tidak ditemukan: '+missingMetrics.join(', ')+'. Periksa header CSV.');
+ let normalized=rawRows.data.filter(x=>x['15 Minutes']??x[headers.find(h=>normalizedHeaderKey(h)==='15minutes')]).map(source=>{
+  const x=normalizeMetricColumns(source),row={...x};
   if(mode==='sgw'){
    row['Total Traffic(Byte)']=Number(x['Total Traffic(TB)']??0);
-   row['TCP Connection Success Rate (Included RST)(%)']=x['TCP Connection Success Rate(%)']??x['TCP Connection Success Rate (Included RST)(%)']??0;
+   row['TCP Connection Success Rate (Included RST)(%)']=x['TCP Connection Success Rate (Included RST)(%)']??0;
    ['REGION','BRANCH','KABUPATEN','CIRCLE'].forEach(k=>row[k]='');
-  }else row['TCP Connection Success Rate (Included RST)(%)']=x['TCP Connection Success Rate (Included RST)(%)']??x['TCP Connection Success Rate(%)']??0;
-  row.dt=parseDate(String(row['15 Minutes']),mode);
+  }else row['TCP Connection Success Rate (Included RST)(%)']=x['TCP Connection Success Rate (Included RST)(%)']??0;
+  row.dt=parseDate(String(row['15 Minutes']??source[headers.find(h=>normalizedHeaderKey(h)==='15minutes')]),mode);
   return row;
  }).filter(r=>Number.isFinite(r.dt.getTime()));
  if(mode==='wilayah')normalized=normalizeLocationHierarchy(normalized);
