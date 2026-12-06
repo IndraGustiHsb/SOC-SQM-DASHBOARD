@@ -342,13 +342,19 @@ async function writeSupabaseRows(mode,fileName,data){
  const client=supabaseClient(),table=mode==='wilayah'?'raw_data_wilayah':'raw_data_sgw',conflict=mode==='wilayah'?'fifteen_minutes,circle,region,branch,kabupaten':'fifteen_minutes,sgw';
  const {data:batch,error:batchError}=await client.from('upload_batches').insert({source_type:mode.toUpperCase(),file_name:fileName,total_rows:data.length,status:'PROCESSING'}).select('id').single();
  if(batchError)throw batchError;
- let inserted=0;
+ let inserted=0,completed=0;
  try{
-  const payload=data.map(row=>toDatabaseRow(row,mode,batch.id));
-  for(let i=0;i<payload.length;i+=500){
-   const {data:saved,error}=await client.from(table).upsert(payload.slice(i,i+500),{onConflict:conflict,ignoreDuplicates:true}).select('id');
-   if(error)throw error;inserted+=(saved||[]).length;
-  }
+  const payload=data.map(row=>toDatabaseRow(row,mode,batch.id)),chunkSize=1000,concurrency=3,chunks=[];
+  for(let i=0;i<payload.length;i+=chunkSize)chunks.push(payload.slice(i,i+chunkSize));
+  let nextChunk=0;
+  const worker=async()=>{while(true){
+   const index=nextChunk++;if(index>=chunks.length)return;
+   const {data:saved,error}=await client.from(table).upsert(chunks[index],{onConflict:conflict,ignoreDuplicates:true}).select('id');
+   if(error)throw error;
+   inserted+=(saved||[]).length;completed+=chunks[index].length;
+   uploadStatus('Mengirim ke Supabase: '+completed.toLocaleString('id-ID')+' / '+payload.length.toLocaleString('id-ID')+' baris diproses ('+Math.round(completed/payload.length*100)+'%).','');
+  }};
+  await Promise.all(Array.from({length:Math.min(concurrency,chunks.length)},()=>worker()));
   const {error:updateError}=await client.from('upload_batches').update({total_rows:inserted,status:'SUCCESS'}).eq('id',batch.id);
   if(updateError)throw updateError;
   return inserted;
@@ -461,8 +467,8 @@ async function confirmCsvUpload(){
  try{
   const added=await writeSupabaseRows(mode,fileName,data),skipped=data.length-added;
   pendingUpload=null;document.getElementById('uploadFile').value='';document.getElementById('uploadPreview').hidden=true;
-  const [wilayahRows,sgwRows]=await Promise.all([readSupabaseRows('wilayah'),readSupabaseRows('sgw')]);
-  datasets.wilayah=wilayahRows;datasets.sgw=sgwRows;
+  // Refresh only the source that received new rows.
+  datasets[mode]=await readSupabaseRows(mode);
   datasetInfo[mode]=datasetInfo[mode]||{warnings:[],loadedFiles:[]};datasetInfo[mode].loadedFiles=[...new Set([...(datasetInfo[mode].loadedFiles||[]),fileName])];
   if(document.getElementById('dataSource').value===mode)activateDataSource(mode);
   uploadStatus('Berhasil disimpan di Supabase: '+added.toLocaleString('id-ID')+' baris baru; '+skipped.toLocaleString('id-ID')+' duplikat dilewati. Data tersimpan di database dan dapat diakses setelah login dari perangkat lain.','success');
