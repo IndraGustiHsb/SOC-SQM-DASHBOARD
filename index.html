@@ -165,7 +165,28 @@
 <div class="data-toolbar"><input id="dataSearch" placeholder="Search..."/><span id="dataCount"></span></div><div class="table-wrap large"><table><thead id="dataHead"></thead><tbody id="dataBody"></tbody></table></div></section>
       </section>
 
-      <section id="settingsView" class="view"><div class="settings panel"><h2>Settings</h2><p>Dashboard membaca Raw Data Wilayah dan Raw Data SGW dari Supabase Database setelah login.</p><div class="setting-row"><b>Traffic unit</b><span>Wilayah: Byte (nilai asli) · SGW: TB dikonversi ke Byte (× 1.000.000.000.000)</span></div><div class="setting-row"><b>Data source</b><span>Wilayah dan SGW dimuat terpisah</span></div><div class="setting-row"><b>Database maintenance</b><span>Hapus seluruh baris RAW DATA Wilayah dan SGW. Struktur tabel, akun login, dan konfigurasi database tidak dihapus.</span></div><div class="raw-delete-actions"><button id="deleteAllRawData" class="btn" type="button">🗑 DELETE ALL RAW DATA</button><p id="rawDeleteStatus" role="status">Aksi ini permanen. Dashboard akan meminta konfirmasi ketik sebelum menghapus data.</p></div></div></section>
+      <section id="settingsView" class="view"><div class="settings panel"><h2>Settings</h2><p>Dashboard membaca Raw Data Wilayah dan Raw Data SGW dari Supabase Database setelah login.</p><div class="setting-row"><b>Traffic unit</b><span>Wilayah: Byte (nilai asli) · SGW: TB dikonversi ke Byte (× 1.000.000.000.000)</span></div><div class="setting-row"><b>Data source</b><span>Wilayah dan SGW dimuat terpisah</span></div><div class="setting-row"><b>Database maintenance</b><span>Hapus seluruh baris RAW DATA Wilayah dan SGW. Struktur tabel, akun login, dan konfigurasi database tidak dihapus.</span></div><div class="raw-delete-actions"><button id="deleteAllRawData" class="btn" type="button">🗑 DELETE ALL RAW DATA</button><p id="rawDeleteStatus" role="status">Aksi ini permanen. Dashboard akan meminta konfirmasi ketik sebelum menghapus data.</p></div>
+<div class="date-delete-panel">
+  <h3>HAPUS RAW DATA BERDASARKAN TANGGAL</h3>
+  <p>Hapus hanya record pada tanggal yang dipilih. Data tanggal lain dan struktur tabel tetap dipertahankan.</p>
+  <div class="date-delete-fields">
+    <label>DATA SOURCE
+      <select id="dateDeleteSource">
+        <option value="wilayah">RAW DATA WILAYAH</option>
+        <option value="sgw">RAW DATA SGW</option>
+        <option value="both">WILAYAH + SGW</option>
+      </select>
+    </label>
+    <label>TANGGAL MULAI
+      <input id="dateDeleteFrom" type="date">
+    </label>
+    <label>TANGGAL AKHIR
+      <input id="dateDeleteTo" type="date">
+    </label>
+    <button id="deleteByDateButton" class="btn danger" type="button">🗑 HAPUS DATA TANGGAL</button>
+  </div>
+  <p id="dateDeleteStatus" class="date-delete-status" role="status">Pilih sumber data dan rentang tanggal yang ingin dihapus.</p>
+</div></div></section>
     </main>
   </div>
   <script>
