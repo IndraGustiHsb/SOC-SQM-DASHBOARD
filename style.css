@@ -1181,3 +1181,15 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline-color:#45e
  .filters>label{min-width:0}
  .filters input,.filters select,.filters .filter-picker input{min-height:38px}
 }
+
+/* Delete selected raw data by date */
+.date-delete-panel{margin-top:22px;padding:18px;border:1px solid #7c3b38;border-radius:10px;background:linear-gradient(135deg,rgba(70,23,35,.38),rgba(5,24,42,.92));}
+.date-delete-panel h3{margin:0 0 7px;color:#ffb0a8;font-size:14px;letter-spacing:.8px}
+.date-delete-panel>p{color:#a9c5dc;margin:0 0 14px}
+.date-delete-fields{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:12px;align-items:end}
+.date-delete-fields label{display:flex;flex-direction:column;gap:6px;color:#8edcff;font-size:10px;font-weight:700;letter-spacing:.5px}
+.date-delete-fields input,.date-delete-fields select{width:100%;min-width:0;min-height:38px;padding:8px 10px;border:1px solid #17618a;border-radius:6px;background:#06182a;color:#f2f8ff;color-scheme:dark}
+.date-delete-fields .btn.danger{min-height:38px;border-color:#b83c4f;background:linear-gradient(135deg,#9d263d,#5b172a);color:#fff;font-weight:700;white-space:nowrap}
+.date-delete-fields .btn:disabled{opacity:.55;cursor:wait}
+.date-delete-status{margin:12px 0 0!important;color:#ffd18a!important;font-size:11px}
+@media(max-width:900px){.date-delete-fields{grid-template-columns:1fr 1fr}.date-delete-fields label:first-child{grid-column:1/-1}.date-delete-fields .btn{grid-column:1/-1}}
