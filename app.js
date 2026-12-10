@@ -334,9 +334,20 @@ function fromDatabaseRow(row,mode){
  return out;
 }
 async function readSupabaseRows(mode){
- const table=mode==='wilayah'?'raw_data_wilayah':'raw_data_sgw',client=supabaseClient(),all=[];let from=0;
- while(true){const {data,error}=await client.from(table).select('*').order('fifteen_minutes',{ascending:true}).range(from,from+999);if(error)throw error;if(!data?.length)break;all.push(...data);if(data.length<1000)break;from+=data.length;}
- return all.map(row=>fromDatabaseRow(row,mode)).filter(row=>Number.isFinite(row.dt.getTime()));
+ const table=mode==='wilayah'?'raw_data_wilayah':'raw_data_sgw',client=supabaseClient(),all=[];
+ let lastId=null,pageSize=1000;
+ // Keyset pagination uses the indexed primary key instead of increasingly expensive OFFSET scans.
+ while(true){
+  let query=client.from(table).select('*').order('id',{ascending:true}).limit(pageSize);
+  if(lastId!==null)query=query.gt('id',lastId);
+  const {data,error}=await query;
+  if(error)throw error;
+  if(!data?.length)break;
+  all.push(...data);
+  lastId=data[data.length-1].id;
+  if(data.length<pageSize)break;
+ }
+ return all.map(row=>fromDatabaseRow(row,mode)).filter(row=>Number.isFinite(row.dt.getTime())).sort((a,b)=>a.dt-b.dt);
 }
 async function writeSupabaseRows(mode,fileName,data){
  const client=supabaseClient(),table=mode==='wilayah'?'raw_data_wilayah':'raw_data_sgw',conflict=mode==='wilayah'?'fifteen_minutes,circle,region,branch,kabupaten':'fifteen_minutes,sgw';
@@ -467,8 +478,18 @@ async function confirmCsvUpload(){
  try{
   const added=await writeSupabaseRows(mode,fileName,data),skipped=data.length-added;
   pendingUpload=null;document.getElementById('uploadFile').value='';document.getElementById('uploadPreview').hidden=true;
-  // Refresh only the source that received new rows.
-  datasets[mode]=await readSupabaseRows(mode);
+  // Merge uploaded rows into the in-memory dataset. Do not re-download the entire
+  // 680k+ row table after every upload.
+  const current=datasets[mode]||[],seen=new Set(current.map(row=>uploadDuplicateKey(row,mode)));
+  data.forEach(row=>{
+   if(!(row.dt instanceof Date))row.dt=new Date(row.dt);
+   if(Number.isFinite(row.dt.getTime())){
+    const key=uploadDuplicateKey(row,mode);
+    if(!seen.has(key)){seen.add(key);current.push(row);}
+   }
+  });
+  current.sort((a,b)=>a.dt-b.dt);
+  datasets[mode]=current;
   datasetInfo[mode]=datasetInfo[mode]||{warnings:[],loadedFiles:[]};datasetInfo[mode].loadedFiles=[...new Set([...(datasetInfo[mode].loadedFiles||[]),fileName])];
   if(document.getElementById('dataSource').value===mode)activateDataSource(mode);
   uploadStatus('Berhasil disimpan di Supabase: '+added.toLocaleString('id-ID')+' baris baru; '+skipped.toLocaleString('id-ID')+' duplikat dilewati. Data tersimpan di database dan dapat diakses setelah login dari perangkat lain.','success');
