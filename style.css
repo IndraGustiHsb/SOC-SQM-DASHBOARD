@@ -1312,3 +1312,51 @@ tbody tr:hover{background:#0A3452}
   .kpi h3{color:#E0F2FC}
   .chart-card{border-color:rgba(48,166,221,.8)}
 }
+
+
+/* FIX: reserve a dedicated top row for KPI status badges so they never cover titles */
+.kpi{
+  padding-top:12px!important;
+}
+.kpi .kpi-status{
+  position:relative!important;
+  inset:auto!important;
+  display:flex!important;
+  width:max-content!important;
+  max-width:100%!important;
+  min-height:22px;
+  align-items:center;
+  justify-content:center;
+  margin:0 0 7px auto!important;
+  float:none!important;
+  z-index:2;
+  box-sizing:border-box;
+}
+.kpi .kpi-status.status-warning{
+  min-width:0!important;
+  padding-left:8px!important;
+  padding-right:8px!important;
+  font-size:8px!important;
+  letter-spacing:0!important;
+}
+.kpi h3{
+  display:block;
+  max-width:calc(100% - 44px)!important;
+  min-height:25px;
+  line-height:1.35!important;
+  overflow-wrap:anywhere;
+}
+.kpi .icon{
+  float:left;
+}
+@media(max-width:1500px){
+  .kpi{padding-top:11px!important}
+  .kpi .kpi-status{margin-bottom:6px!important}
+  .kpi h3{max-width:calc(100% - 42px)!important}
+}
+@media(max-width:650px){
+  .kpi{padding-top:10px!important}
+  .kpi .kpi-status{min-height:19px;margin-bottom:6px!important;font-size:7px!important}
+  .kpi .kpi-status.status-warning{font-size:7px!important}
+  .kpi h3{min-height:24px;font-size:9px!important;max-width:calc(100% - 40px)!important}
+}
