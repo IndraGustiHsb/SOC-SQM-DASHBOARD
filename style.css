@@ -1385,3 +1385,45 @@ tbody tr:hover{background:#0A3452}
 @media(max-width:900px){
   .kpi h3{font-size:9px!important;min-height:32px!important}
 }
+
+
+/* FINAL LEGIBILITY FIX — MAINTAIN badge */
+.kpi .kpi-status.status-good{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-width:82px!important;
+  min-height:25px!important;
+  padding:5px 10px!important;
+  margin:0 0 8px auto!important;
+  border:1px solid #9BFFD0!important;
+  border-radius:7px!important;
+  color:#FFFFFF!important;
+  background:linear-gradient(180deg,#13E879 0%,#00A957 100%)!important;
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:10px!important;
+  font-weight:900!important;
+  line-height:1!important;
+  letter-spacing:.45px!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  text-shadow:0 1px 1px rgba(0,45,24,.8)!important;
+  box-shadow:0 0 3px rgba(255,255,255,.55),0 0 9px rgba(0,255,125,.58),inset 0 1px 0 rgba(255,255,255,.38)!important;
+  filter:none!important;
+  opacity:1!important;
+}
+.kpi .kpi-status.status-warning,
+.kpi .kpi-status.status-bad,
+.kpi .kpi-status.status-live{
+  font-weight:900!important;
+  line-height:1.15!important;
+  text-shadow:none!important;
+}
+@media(max-width:650px){
+  .kpi .kpi-status.status-good{
+    min-width:76px!important;
+    min-height:23px!important;
+    padding:4px 8px!important;
+    font-size:9px!important;
+  }
+}
