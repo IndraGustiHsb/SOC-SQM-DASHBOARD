@@ -4,14 +4,14 @@ let datasetInfo={wilayah:null,sgw:null};
 let activeCurrentWindow=null, activeCompareWindow=null;
 const specs=[
  {key:'traffic',title:'Total Traffic',unit:'AUTO',color:'#36E8FF',icon:'◉',source:'Total Traffic(Byte)',format:v=>formatTrafficValue(v)},
- {key:'dlRetx',title:'DL TCP Retransmission',unit:'%',color:'#42F5B0',icon:'⟳',source:'Downlink TCP Retransmission Rate(%)',format:v=>v.toFixed(2)+'%'},
- {key:'ulRetx',title:'UL TCP Retransmission',unit:'%',color:'#FFC247',icon:'◉',source:'Uplink TCP Retransmission Rate(%)',format:v=>v.toFixed(2)+'%'},
- {key:'tcp',title:'TCP Success Rate',unit:'%',color:'#C09AFF',icon:'⬡',source:'TCP Connection Success Rate (Included RST)(%)',format:v=>v.toFixed(2)+'%'},
- {key:'dlLoss',title:'DL Packet Loss',unit:'%',color:'#FF777F',icon:'✥',source:'Downlink TCP Packet Loss Rate(%)',format:v=>v.toFixed(2)+'%'},
- {key:'ulLoss',title:'UL Packet Loss',unit:'%',color:'#FF86B5',icon:'✥',source:'Uplink TCP Packet Loss Rate(%)',format:v=>v.toFixed(2)+'%'},
+ {key:'dlRetx',title:'Downlink TCP Retransmission',unit:'%',color:'#42F5B0',icon:'⟳',source:'Downlink TCP Retransmission Rate(%)',format:v=>v.toFixed(2)+'%'},
+ {key:'ulRetx',title:'Uplink TCP Retransmission',unit:'%',color:'#FFC247',icon:'◉',source:'Uplink TCP Retransmission Rate(%)',format:v=>v.toFixed(2)+'%'},
+ {key:'tcp',title:'TCP Connection Success Rate',unit:'%',color:'#C09AFF',icon:'⬡',source:'TCP Connection Success Rate (Included RST)(%)',format:v=>v.toFixed(2)+'%'},
+ {key:'dlLoss',title:'Downlink Packet Loss',unit:'%',color:'#FF777F',icon:'✥',source:'Downlink TCP Packet Loss Rate(%)',format:v=>v.toFixed(2)+'%'},
+ {key:'ulLoss',title:'Uplink Packet Loss',unit:'%',color:'#FF86B5',icon:'✥',source:'Uplink TCP Packet Loss Rate(%)',format:v=>v.toFixed(2)+'%'},
  {key:'synAck',title:'SYN ACK-ACK Delay',unit:'ms',color:'#FFD84D',icon:'✥',source:'SYN ACK-ACK Delay(ms)',format:v=>v.toFixed(0)+' ms'},
  {key:'synSyn',title:'SYN-SYN ACK Delay',unit:'ms',color:'#45F4DE',icon:'✥',source:'SYN-SYN ACK Delay(ms)',format:v=>v.toFixed(0)+' ms'},
- {key:'e2e',title:'E2E Delay',unit:'ms',color:'#C4D5E8',icon:'◌',source:'E2E Delay(ms)',format:v=>v.toFixed(0)+' ms'},
+ {key:'e2e',title:'End-to-End Delay',unit:'ms',color:'#C4D5E8',icon:'◌',source:'E2E Delay(ms)',format:v=>v.toFixed(0)+' ms'},
 ];
 const metricKeys=specs.map(s=>s.source);
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
