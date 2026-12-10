@@ -1193,3 +1193,57 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline-color:#45e
 .date-delete-fields .btn:disabled{opacity:.55;cursor:wait}
 .date-delete-status{margin:12px 0 0!important;color:#ffd18a!important;font-size:11px}
 @media(max-width:900px){.date-delete-fields{grid-template-columns:1fr 1fr}.date-delete-fields label:first-child{grid-column:1/-1}.date-delete-fields .btn{grid-column:1/-1}}
+
+
+/* KPI state labels: high-contrast neon badges matching the SOC-SQM reference */
+.kpi-status{
+  z-index:3;
+  min-width:76px;
+  padding:4px 8px;
+  border:1px solid rgba(53,255,173,.95);
+  border-radius:6px;
+  color:#effff8!important;
+  background:linear-gradient(135deg,#087d43,#00bd69)!important;
+  box-shadow:0 0 9px rgba(0,255,135,.62),0 0 20px rgba(0,255,135,.32),inset 0 1px 0 rgba(255,255,255,.28)!important;
+  text-shadow:0 0 7px rgba(255,255,255,.45);
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:.25px;
+  white-space:nowrap;
+}
+.kpi-status.status-good{
+  color:#f3fff8!important;
+  border-color:#35ff9b!important;
+  background:linear-gradient(135deg,#078a49,#00d879)!important;
+  box-shadow:0 0 10px rgba(0,255,135,.72),0 0 22px rgba(0,255,135,.32)!important;
+}
+.kpi-status.status-warning{
+  min-width:94px;
+  color:#241500!important;
+  border-color:#ffe16a!important;
+  background:linear-gradient(135deg,#ff9f1a,#ffe45c)!important;
+  box-shadow:0 0 10px rgba(255,184,35,.7),0 0 22px rgba(255,184,35,.3)!important;
+  text-shadow:none;
+  font-size:8px;
+  letter-spacing:-.1px;
+}
+.kpi-status.status-bad{
+  min-width:76px;
+  color:#fff!important;
+  border-color:#ff8b9a!important;
+  background:linear-gradient(135deg,#a90020,#ff263f)!important;
+  box-shadow:0 0 11px rgba(255,35,65,.78),0 0 24px rgba(255,35,65,.36)!important;
+  text-shadow:0 0 7px rgba(255,255,255,.45);
+  font-size:9px;
+}
+.kpi-status.status-live{
+  color:#b8eaff!important;
+  border-color:rgba(112,189,232,.45)!important;
+  background:rgba(12,70,105,.82)!important;
+  box-shadow:0 0 10px rgba(0,170,255,.18)!important;
+}
+@media(max-width:650px){
+  .kpi-status{right:6px;top:6px;min-width:68px;padding:3px 5px;font-size:7px}
+  .kpi-status.status-warning{min-width:82px;font-size:7px}
+  .kpi-status.status-bad{min-width:66px;font-size:8px}
+}
