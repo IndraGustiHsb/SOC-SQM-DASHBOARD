@@ -1247,3 +1247,68 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline-color:#45e
   .kpi-status.status-warning{min-width:82px;font-size:7px}
   .kpi-status.status-bad{min-width:66px;font-size:8px}
 }
+
+
+/* Brighter SOC-SQM dashboard: stronger contrast, clearer cards and charts */
+:root{
+  --text:#F4FAFF;
+  --muted:#A9CBE4;
+  --cyan:#35E8FF;
+  --green:#42F5B0;
+  --orange:#FFC247;
+  --purple:#C09AFF;
+  --pink:#FF86B5;
+  --danger:#FF667D;
+}
+body{
+  background:radial-gradient(ellipse at 52% -8%,#123b5b 0,#071b30 38%,#030d1b 100%);
+  color:#F4FAFF;
+}
+.topbar{border-bottom-color:rgba(64,190,245,.38)}
+.topbar p,.side-label small{color:#A9CBE4}
+.sidebar{
+  background:linear-gradient(180deg,#08223a,#041326);
+  border-right-color:rgba(63,180,235,.38);
+}
+.nav-btn{color:#B8DDF5}
+.filters{
+  background:linear-gradient(145deg,rgba(9,42,68,.99),rgba(5,25,44,.99));
+  border-color:rgba(60,198,255,.62);
+  box-shadow:inset 0 0 28px rgba(0,174,255,.13),0 8px 24px rgba(0,0,0,.28);
+}
+.filters>label,.filters label,.compare-toggle{color:#E0F4FF!important}
+.filters input,.filters select,.filters .compare-mode,.filters .filter-picker input,.filters input[type="date"]{
+  background:#08243d!important;
+  border-color:#1678a9!important;
+  color:#F5FBFF!important;
+}
+.kpi{
+  border-color:rgba(44,164,221,.72);
+  background:linear-gradient(145deg,rgba(12,43,69,.99),rgba(5,24,43,.99));
+  box-shadow:inset 0 1px 0 rgba(185,235,255,.08),0 5px 17px rgba(0,0,0,.22);
+}
+.kpi h3{color:#D0E9F9}
+.kpi .unit{color:#A9CBE4}
+.kpi .value{color:#FFFFFF;text-shadow:0 0 12px rgba(70,205,255,.15)}
+.kpi .vs{color:#A9CBE4}
+.chart-card{
+  border:1px solid rgba(48,166,221,.76);
+  background:linear-gradient(155deg,rgba(9,36,59,.99),rgba(4,20,37,.99));
+  box-shadow:inset 0 1px 0 rgba(174,229,255,.07),0 7px 20px rgba(0,0,0,.24),0 0 12px rgba(0,163,230,.09);
+}
+.chart-head h3{color:#F1FAFF;font-weight:800}
+.legend{color:#C7E6F8}
+.legend .new,.legend .current{filter:drop-shadow(0 0 4px currentColor)}
+.chart-card canvas{filter:contrast(1.08) saturate(1.22)}
+.table-panel,.data-page,.panel{
+  border-color:rgba(47,150,204,.58);
+}
+th{color:#D5EEFF;background:#0A3556}
+td{color:#E1F2FC}
+tbody tr:hover{background:#0A3452}
+.btn{background:linear-gradient(135deg,#0A4770,#07304F);border-color:#1689c1;color:#F1FBFF}
+.btn:hover{background:linear-gradient(135deg,#0D6597,#08466F)}
+@media(max-width:650px){
+  .kpi h3{color:#E0F2FC}
+  .chart-card{border-color:rgba(48,166,221,.8)}
+}
