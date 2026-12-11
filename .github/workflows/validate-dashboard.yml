@@ -1,0 +1,54 @@
+name: Dashboard validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  static-validation:
+    name: JavaScript and HTML validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check auth.js
+
+      - name: Check HTML IDs and required dashboard elements
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(m => m[1]);
+          const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
+          if (duplicates.length) {
+            console.error('Duplicate HTML IDs:', [...new Set(duplicates)].join(', '));
+            process.exit(1);
+          }
+          const required = [
+            'dashboardView', 'dnsView', 'mapView', 'dataView',
+            'dnsDateFrom', 'dnsDateTo', 'dnsPeriod', 'dnsSgwFilter',
+            'dnsDelayChart', 'dnsFailChart', 'dnsSuccessChart',
+            'dnsTableHead', 'dnsTableBody', 'dnsUploadFile',
+            'dnsPreviewUpload', 'dnsConfirmUpload'
+          ];
+          const missing = required.filter(id => !ids.includes(id));
+          if (missing.length) {
+            console.error('Required dashboard elements missing:', missing.join(', '));
+            process.exit(1);
+          }
+          console.log(`HTML validation passed: ${ids.length} unique IDs; all required dashboard elements exist.`);
+          NODE
