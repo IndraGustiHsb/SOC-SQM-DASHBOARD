@@ -1,4 +1,5 @@
 let rows=[], datasets={wilayah:[],sgw:[]}, dataMode='wilayah', charts={}, activeMap='region';
+let dnsRows=[],dnsCharts={},pendingDnsUpload=null;
 let sourceInitialized=false, pendingUpload=null;
 let datasetInfo={wilayah:null,sgw:null};
 let activeCurrentWindow=null, activeCompareWindow=null;
@@ -286,9 +287,21 @@ function initNav(){
  document.querySelectorAll('.nav-btn').forEach(button=>button.addEventListener('click',()=>{
   const view=button.dataset.view;
   document.querySelectorAll('.nav-btn').forEach(item=>item.classList.toggle('active',item===button));
+  if(view==='sgw'){
+   document.querySelectorAll('.view').forEach(panel=>panel.classList.toggle('active-view',panel.id==='dashboardView'));
+   document.getElementById('dataSource').value='sgw';activateDataSource('sgw');
+   const h=document.querySelector('.topbar h1');if(h)h.textContent='SOC - SQM · SGW MONITORING';
+   setTimeout(()=>Object.values(charts).forEach(chart=>chart?.resize()),50);return;
+  }
+  if(view==='dashboard'){
+   document.querySelectorAll('.view').forEach(panel=>panel.classList.toggle('active-view',panel.id==='dashboardView'));
+   document.getElementById('dataSource').value='wilayah';activateDataSource('wilayah');
+   const h=document.querySelector('.topbar h1');if(h)h.textContent='SOC - SQM MONITORING · WILAYAH';
+   setTimeout(()=>Object.values(charts).forEach(chart=>chart?.resize()),50);return;
+  }
   document.querySelectorAll('.view').forEach(panel=>panel.classList.toggle('active-view',panel.id===`${view}View`));
   if(view==='map'&&rows.length)renderMap();
-  if(view==='dashboard')setTimeout(()=>Object.values(charts).forEach(chart=>chart?.resize()),50);
+  if(view==='dns'){const h=document.querySelector('.topbar h1');if(h)h.textContent='SOC - SQM · DNS MONITORING';setTimeout(()=>Object.values(dnsCharts).forEach(chart=>chart?.resize()),50);}
  }));
 }
 function loadLegacyCsvFiles(){
@@ -511,7 +524,7 @@ function restoreBrowserUploads(){
  }
 }
 function initializeDashboard(payload){
- datasets={wilayah:payload.wilayah.data,sgw:payload.sgw.data};datasetInfo={wilayah:payload.wilayah,sgw:payload.sgw};
+ datasets={wilayah:payload.wilayah.data,sgw:payload.sgw.data};dnsRows=payload.dns||[];datasetInfo={wilayah:payload.wilayah,sgw:payload.sgw};
  for(const mode of ['wilayah','sgw'])datasets[mode]=datasets[mode].map(r=>({...r,dt:parseDate(String(r['15 Minutes']),mode)})).filter(r=>Number.isFinite(r.dt.getTime())).sort((a,b)=>a.dt-b.dt);
  // Data utama berasal dari Supabase; localStorage tidak lagi menjadi sumber dataset.
  // An intentionally empty Supabase database is valid: keep the dashboard available for the next CSV upload.
@@ -591,9 +604,31 @@ function bindDashboardScreenshot(){
  });
 }
 
+
+function dnsParseDate(v){const d=new Date(String(v??'').trim().replace(' ','T')+(String(v??'').trim().includes('Z')?'':'+07:00'));return Number.isFinite(d.getTime())?d:new Date(NaN)}
+function dnsFromDb(r){return {id:r.id,Time:r.event_time,dt:new Date(r.event_time),SGW:r.sgw,'DNS Query Delay(ms)':r.dns_query_delay_ms,'DNS Query Fail Times(times)':r.dns_query_fail_times,'DNS Query Success Rate(%)':r.dns_query_success_rate};}
+async function readDnsRows(){const c=supabaseClient(),all=[];let last=null;while(true){let q=c.from('raw_data_dns').select('*').order('id',{ascending:true}).limit(1000);if(last!==null)q=q.gt('id',last);const {data,error}=await q;if(error)throw error;if(!data?.length)break;all.push(...data);last=data[data.length-1].id;if(data.length<1000)break;}return all.map(dnsFromDb).filter(r=>Number.isFinite(r.dt.getTime())).sort((a,b)=>a.dt-b.dt);}
+function dnsFormat(v,d=2){return v==null||!Number.isFinite(Number(v))?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:d});}
+function dnsSelected(){return [...document.getElementById('dnsSgwFilter').selectedOptions].map(o=>o.value);}
+function dnsFiltered(){const from=document.getElementById('dnsDateFrom').value,to=document.getElementById('dnsDateTo').value,selected=dnsSelected();return dnsRows.filter(r=>(!from||r.dt>=new Date(from+'T00:00:00'))&&(!to||r.dt<=new Date(to+'T23:59:59'))&&(!selected.length||selected.includes(r.SGW));}
+function dnsBucket(r){const d=new Date(r.dt),p=document.getElementById('dnsPeriod').value;if(p==='daily')d.setHours(0,0,0,0);else if(p==='hourly')d.setMinutes(0,0,0);return d.toISOString();}
+function dnsAverageRows(data){const m=new Map();data.forEach(r=>{const k=dnsBucket(r),x=m.get(k)||{k,delay:[],fail:[],success:[]};[['delay','DNS Query Delay(ms)'],['fail','DNS Query Fail Times(times)'],['success','DNS Query Success Rate(%)']].forEach(([a,b])=>{const v=Number(r[b]);if(r[b]!==null&&r[b]!==''&&Number.isFinite(v))x[a].push(v)});m.set(k,x)});return [...m.values()].sort((a,b)=>a.k.localeCompare(b.k)).map(x=>({k:x.k,delay:x.delay.length?x.delay.reduce((a,b)=>a+b,0)/x.delay.length:null,fail:x.fail.reduce((a,b)=>a+b,0),success:x.success.length?x.success.reduce((a,b)=>a+b,0)/x.success.length:null}));}
+function dnsChart(id,label,data,color,field){if(dnsCharts[id])dnsCharts[id].destroy();const el=document.getElementById(id);if(!el)return;dnsCharts[id]=new Chart(el,{type:'line',data:{labels:data.map(x=>new Date(x.k).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})),datasets:[{label,data:data.map(x=>x[field]),borderColor:color,backgroundColor:color+'22',borderWidth:2.5,pointRadius:data.length<40?2:0,tension:.28,fill:true,spanGaps:true}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#B9DDF5',maxTicksLimit:8},grid:{color:'rgba(82,157,198,.18)'}},y:{ticks:{color:'#B9DDF5'},grid:{color:'rgba(82,157,198,.18)'}}}}});}
+function renderDns(){const data=dnsFiltered().sort((a,b)=>a.dt-b.dt),series=dnsAverageRows(data),latest=series.at(-1),sgws=[...new Set(dnsRows.map(r=>r.SGW))].sort();const from=document.getElementById('dnsDateFrom'),to=document.getElementById('dnsDateTo'),select=document.getElementById('dnsSgwFilter');if(sgws.length&&select.options.length!==sgws.length){const chosen=dnsSelected();select.innerHTML=sgws.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join('');[...select.options].forEach(o=>o.selected=chosen.includes(o.value));}
+ document.getElementById('dnsFilterSummary').textContent=(dnsSelected().length?dnsSelected().join(' · '):'Semua SGW')+' | '+(from.value||'—')+' s/d '+(to.value||'—')+' | '+document.getElementById('dnsPeriod').selectedOptions[0].text;
+ const avg=(key)=>{const vals=data.map(r=>Number(r[key])).filter(Number.isFinite);return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;},fail=data.reduce((s,r)=>s+(Number(r['DNS Query Fail Times(times)'])||0),0);
+ document.getElementById('dnsKpis').innerHTML=[['DNS QUERY DELAY',dnsFormat(latest?.delay)+' ms','delay'],['DNS QUERY FAIL TIMES',dnsFormat(fail,0),'fail'],['DNS QUERY SUCCESS RATE',dnsFormat(latest?.success)+'%','success'],['ACTIVE SGW',[...new Set(data.map(r=>r.SGW))].length,'nodes']].map((x,i)=>'<article class="dns-kpi dns-kpi-'+i+'"><span>'+x[0]+'</span><strong>'+x[1]+'</strong><small>'+(i===0?'Latest interval average':i===1?'Total in selected range':i===2?'Latest interval average':'SGW with records')+'</small></article>').join('');
+ dnsChart('dnsDelayChart','DNS Query Delay',series,'#36E8FF','delay');dnsChart('dnsSuccessChart','DNS Query Success Rate',series,'#42F5B0','success');
+ const cols=['Time','SGW','DNS Query Delay(ms)','DNS Query Fail Times(times)','DNS Query Success Rate(%)'];document.getElementById('dnsTableHead').innerHTML='<tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>';document.getElementById('dnsTableBody').innerHTML=[...data].reverse().slice(0,500).map(r=>'<tr><td>'+esc(r.Time)+'</td><td>'+esc(r.SGW)+'</td><td class="num">'+dnsFormat(r[cols[2]])+'</td><td class="num">'+dnsFormat(r[cols[3]],0)+'</td><td class="num">'+dnsFormat(r[cols[4]])+'</td></tr>').join('')||'<tr><td colspan="5">Belum ada data DNS pada filter ini.</td></tr>';
+}
+async function loadDnsFile(){const file=document.getElementById('dnsUploadFile').files[0];if(!file){dnsUploadStatus('Pilih file DNS terlebih dahulu.','error');return;}Papa.parse(file,{header:true,skipEmptyLines:true,dynamicTyping:true,complete:res=>{try{if(res.errors?.length)throw new Error(res.errors[0].message);const headers=res.meta.fields||[],required=['Time','SGW','DNS Query Delay(ms)','DNS Query Fail Times(times)','DNS Query Success Rate(%)'],missing=required.filter(h=>!headers.includes(h));if(missing.length)throw new Error('Kolom wajib tidak ditemukan: '+missing.join(', '));const data=res.data.map(r=>({...r,dt:dnsParseDate(r.Time)})).filter(r=>Number.isFinite(r.dt.getTime())&&String(r.SGW||'').trim());if(!data.length)throw new Error('Tidak ada baris DNS dengan Time dan SGW yang valid.');pendingDnsUpload={fileName:file.name,data};document.getElementById('dnsUploadPreview').hidden=false;document.getElementById('dnsUploadPreview').innerHTML='<div class="dns-preview-note">Pratinjau '+data.length.toLocaleString('id-ID')+' baris valid · '+[...new Set(data.map(r=>r.SGW))].length+' SGW</div><div class="table-wrap"><table><thead><tr>'+required.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+data.slice(0,5).map(r=>'<tr>'+required.map(h=>'<td>'+esc(r[h])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';document.getElementById('dnsConfirmUpload').disabled=false;dnsUploadStatus('File valid: '+data.length.toLocaleString('id-ID')+' baris. Duplikat Time + SGW akan dilewati.','success');}catch(e){pendingDnsUpload=null;document.getElementById('dnsConfirmUpload').disabled=true;dnsUploadStatus(e.message,'error');}},error:e=>dnsUploadStatus(e.message,'error')});}
+function dnsUploadStatus(msg,type=''){const e=document.getElementById('dnsUploadStatus');e.textContent=msg;e.classList.toggle('is-error',type==='error');e.classList.toggle('is-success',type==='success');}
+async function saveDnsUpload(){if(!pendingDnsUpload)return;const b=document.getElementById('dnsConfirmUpload'),data=pendingDnsUpload.data;b.disabled=true;dnsUploadStatus('Mengirim data DNS ke Supabase...');try{const payload=data.map(r=>({event_time:r.dt.toISOString(),sgw:String(r.SGW).trim(),dns_query_delay_ms:Number.isFinite(Number(r['DNS Query Delay(ms)']))?Number(r['DNS Query Delay(ms)']):null,dns_query_fail_times:Number.isFinite(Number(r['DNS Query Fail Times(times)']))?Number(r['DNS Query Fail Times(times)']):null,dns_query_success_rate:Number.isFinite(Number(r['DNS Query Success Rate(%)']))?Number(r['DNS Query Success Rate(%)']):null}));let inserted=0;for(let i=0;i<payload.length;i+=500){const {data:saved,error}=await supabaseClient().from('raw_data_dns').upsert(payload.slice(i,i+500),{onConflict:'event_time,sgw',ignoreDuplicates:true}).select('id');if(error)throw error;inserted+=(saved||[]).length;dnsUploadStatus('Menyimpan '+Math.min(i+500,payload.length)+' / '+payload.length+' baris DNS...');}dnsRows=await readDnsRows();pendingDnsUpload=null;document.getElementById('dnsUploadFile').value='';document.getElementById('dnsUploadPreview').hidden=true;b.disabled=true;renderDns();dnsUploadStatus('Berhasil: '+inserted.toLocaleString('id-ID')+' baris baru. Duplikat dilewati.','success');}catch(e){dnsUploadStatus('Upload DNS gagal: '+e.message,'error');b.disabled=false;}}
+function initDnsDashboard(){const min=dnsRows[0]?.dt,max=dnsRows.at(-1)?.dt;const from=document.getElementById('dnsDateFrom'),to=document.getElementById('dnsDateTo'),sgw=document.getElementById('dnsSgwFilter');if(min&&max){from.value=isoDate(min);to.value=isoDate(max);}['dnsDateFrom','dnsDateTo','dnsPeriod','dnsSgwFilter'].forEach(id=>document.getElementById(id).addEventListener('change',renderDns));document.getElementById('dnsReset').onclick=()=>{if(min&&max){from.value=isoDate(min);to.value=isoDate(max);}document.getElementById('dnsPeriod').value='15min';[...sgw.options].forEach(o=>o.selected=false);renderDns();};document.getElementById('dnsPreviewUpload').onclick=loadDnsFile;document.getElementById('dnsConfirmUpload').onclick=saveDnsUpload;document.getElementById('dnsDownload').onclick=()=>{const cols=['Time','SGW','DNS Query Delay(ms)','DNS Query Fail Times(times)','DNS Query Success Rate(%)'],lines=[cols.join(',')].concat(dnsFiltered().map(r=>cols.map(c=>JSON.stringify(r[c]??'')).join(',')));const a=document.createElement('a'),url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.href=url;a.download='DNS_Raw_Data.csv';a.click();URL.revokeObjectURL(url);};renderDns();}
+
 bindDashboardScreenshot();
 initNav();
-loadCsvFiles().then(initializeDashboard).catch(error=>{console.error('CSV ERROR:',error);const notice=document.getElementById('csvLoadNotice');if(notice){notice.hidden=false;notice.classList.add('is-warning');notice.textContent=`Data CSV belum berhasil dimuat: ${error.message}`;}document.getElementById('regionDateCaption').textContent='Network Map dapat dibuka, tetapi data belum tersedia.';});
+loadCsvFiles().then(async payload=>{try{payload.dns=await readDnsRows();}catch(e){console.error('DNS load failed:',e);payload.dns=[];}initializeDashboard(payload);initDnsDashboard();}).catch(error=>{console.error('CSV ERROR:',error);const notice=document.getElementById('csvLoadNotice');if(notice){notice.hidden=false;notice.classList.add('is-warning');notice.textContent=`Data CSV belum berhasil dimuat: ${error.message}`;}document.getElementById('regionDateCaption').textContent='Network Map dapat dibuka, tetapi data belum tersedia.';});
 
 
 
