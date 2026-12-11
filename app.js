@@ -1,5 +1,5 @@
 let rows=[], datasets={wilayah:[],sgw:[]}, dataMode='wilayah', charts={}, activeMap='region';
-let dnsRows=[],dnsCharts={},pendingDnsUpload=null;
+let dnsRows=[],dnsCharts={},pendingDnsUpload=null,moduleFilterState={};
 let sourceInitialized=false, pendingUpload=null;
 let datasetInfo={wilayah:null,sgw:null};
 let activeCurrentWindow=null, activeCompareWindow=null;
@@ -283,19 +283,22 @@ function renderMap(){
  if(charts.regionComparison)charts.regionComparison.destroy();
  charts.regionComparison=new Chart(document.getElementById('regionComparisonChart'),{type:'bar',data:{labels,datasets:[{label:`${pretty(previousFrom)} — ${pretty(previousTo)}`,data:valuesA,backgroundColor:'#718ba8',borderRadius:3,barPercentage:.78,categoryPercentage:.68},{label:`${pretty(from)} — ${pretty(to)}`,data:valuesB,backgroundColor:'#168fff',borderRadius:3,barPercentage:.78,categoryPercentage:.68}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.raw===null?'Tidak ada data':fmtValue(c.raw)+' '+unit}`}}},scales:{x:{ticks:{color:'#91b6d3',maxRotation:0,minRotation:0,font:{size:10}},grid:{display:false}},y:{beginAtZero:true,ticks:{color:'#7299ba',maxTicksLimit:5},grid:{color:'rgba(41,94,130,.22)'}}}}});
 }function download(){const blob=new Blob([Papa.unparse(filtered())],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sqm_filtered_data.csv';a.click();URL.revokeObjectURL(a.href)}
+function saveModuleFilters(){moduleFilterState[dataMode]={dateFrom:dateFrom.value,dateTo:dateTo.value,period:period.value,circle:circle.value,region:region.value,branch:branch.value,kabupaten:kabupaten.value,sgwFilter:sgwFilter.value,compare:compare.checked,compareDays:compareDays.value};}
+function restoreModuleFilters(mode){const s=moduleFilterState[mode];if(!s)return;dateFrom.value=s.dateFrom;dateTo.value=s.dateTo;period.value=s.period;circle.value=s.circle;region.value=s.region;branch.value=s.branch;kabupaten.value=s.kabupaten;sgwFilter.value=s.sgwFilter;compare.checked=s.compare;compareDays.value=s.compareDays;document.getElementById('compareDateGroup').hidden=!s.compare;refreshDependent();update();}
 function initNav(){
  document.querySelectorAll('.nav-btn').forEach(button=>button.addEventListener('click',()=>{
   const view=button.dataset.view;
+  if(view==='dashboard'||view==='sgw')saveModuleFilters();
   document.querySelectorAll('.nav-btn').forEach(item=>item.classList.toggle('active',item===button));
   if(view==='sgw'){
    document.querySelectorAll('.view').forEach(panel=>panel.classList.toggle('active-view',panel.id==='dashboardView'));
-   document.getElementById('dataSource').value='sgw';activateDataSource('sgw');
+   document.getElementById('dataSource').value='sgw';activateDataSource('sgw');restoreModuleFilters('sgw');
    const h=document.querySelector('.topbar h1');if(h)h.textContent='SOC - SQM · SGW MONITORING';
    setTimeout(()=>Object.values(charts).forEach(chart=>chart?.resize()),50);return;
   }
   if(view==='dashboard'){
    document.querySelectorAll('.view').forEach(panel=>panel.classList.toggle('active-view',panel.id==='dashboardView'));
-   document.getElementById('dataSource').value='wilayah';activateDataSource('wilayah');
+   document.getElementById('dataSource').value='wilayah';activateDataSource('wilayah');restoreModuleFilters('wilayah');
    const h=document.querySelector('.topbar h1');if(h)h.textContent='SOC - SQM MONITORING · WILAYAH';
    setTimeout(()=>Object.values(charts).forEach(chart=>chart?.resize()),50);return;
   }
