@@ -1480,7 +1480,7 @@ tbody tr:hover{background:#0A3452}
 .dns-filters{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr)) auto;align-items:end}
 .dns-filters label{display:flex;flex-direction:column;gap:7px;color:#b9d9ed;font-size:10px;font-weight:800;letter-spacing:.8px}
 .dns-filters input,.dns-filters select{min-width:0;width:100%;background:#071b31;color:#f1fbff;border:1px solid #245778;border-radius:8px;padding:10px;font:inherit}
-.dns-multiselect select{height:40px}
+.dns-multiselect select{height:116px;min-height:116px;padding:6px 8px;line-height:1.5}
 .dns-filter-summary{justify-content:flex-start;color:#bce5f7;font-size:11px}
 .dns-filter-summary strong{color:#43ddff;letter-spacing:1px}
 .dns-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
