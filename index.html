@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SOC - SQM Monitoring</title>
-  <link rel="stylesheet" href="style.css?v=20261210-kpi-readable-details">
+  <link rel="stylesheet" href="style.css?v=20261211-dns-separated">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="papaparse.min.js"></script>
@@ -89,8 +89,9 @@
     <aside class="sidebar">
       <div class="brand-mark"><span></span><span></span><span></span></div>
       <nav>
-        <button class="nav-btn active" data-view="dashboard" title="Dashboard">⌂</button>
-        <button class="nav-btn" data-view="dashboard" title="Performance">▥</button>
+        <button class="nav-btn active" data-view="dashboard" data-module="wilayah" title="Wilayah">⌂</button>
+        <button class="nav-btn" data-view="sgw" title="SGW">▥</button>
+        <button class="nav-btn" data-view="dns" title="DNS Performance">⌁</button>
         <button class="nav-btn" data-view="map" title="Network Map">⌖</button>
         <button class="nav-btn" data-view="data" title="SQM Data">▤</button>
         <button class="nav-btn" data-view="settings" title="Settings">⚙</button>
@@ -109,7 +110,7 @@
 
       <section id="dashboardView" class="view active-view">
         <section class="filters panel">
-          <label>Data Source<select id="dataSource"><option value="wilayah">Wilayah</option><option value="sgw">SGW</option></select></label>
+          <label hidden>Data Source<select id="dataSource"><option value="wilayah">Wilayah</option><option value="sgw">SGW</option></select></label>
           <label>Date From<input id="dateFrom" type="date"></label>
           <label>Date To<input id="dateTo" type="date"></label>
           <label>Period<select id="period"><option value="15min">15 Minutes</option><option value="hourly">Hourly</option><option value="daily">Daily</option></select></label>
@@ -134,6 +135,22 @@
         </section>
       </section>
 
+      <section id="sgwView" class="view" aria-label="Dashboard SGW"></section>
+      <section id="dnsView" class="view">
+        <section class="dns-heading panel"><div><span class="dns-kicker">SERVICE QUALITY MANAGEMENT · DNS</span><h2>DNS PERFORMANCE MONITORING</h2><p>Pemantauan performa DNS per SGW · dataset terpisah dari Wilayah dan SGW Traffic</p></div><span class="dns-live"><i></i> DNS DATA SOURCE</span></section>
+        <section class="dns-filters panel">
+          <label>Date From<input id="dnsDateFrom" type="date"></label>
+          <label>Date To<input id="dnsDateTo" type="date"></label>
+          <label>Period<select id="dnsPeriod"><option value="15min">15 Minutes</option><option value="hourly">Hourly</option><option value="daily">Daily</option></select></label>
+          <label class="dns-multiselect">SGW · Multi Select<select id="dnsSgwFilter" multiple size="1" aria-label="Pilih satu atau beberapa SGW"></select></label>
+          <button id="dnsReset" class="btn" type="button">Reset</button>
+        </section>
+        <section class="dns-filter-summary panel"><strong>FILTER DNS AKTIF</strong><span id="dnsFilterSummary">Semua SGW</span></section>
+        <section id="dnsKpis" class="dns-kpi-grid"></section>
+        <section class="dns-chart-grid"><article class="chart-card"><div class="chart-head"><h3>DNS Query Delay Trend (ms)</h3><span class="dns-chart-sub">Average per interval</span></div><div class="dns-chart-canvas"><canvas id="dnsDelayChart"></canvas></div></article><article class="chart-card"><div class="chart-head"><h3>DNS Query Success Rate (%)</h3><span class="dns-chart-sub">Average per interval</span></div><div class="dns-chart-canvas"><canvas id="dnsSuccessChart"></canvas></div></article></section>
+        <section class="table-panel panel"><div class="table-head"><div><h2>DNS Query Detail <span>(Latest 500 Records)</span></h2><p>Raw DNS monitoring data berdasarkan filter SGW dan tanggal.</p></div><button id="dnsDownload" class="btn" type="button">⇩ Download DNS CSV</button></div><div class="table-wrap"><table><thead id="dnsTableHead"></thead><tbody id="dnsTableBody"></tbody></table></div></section>
+        <section class="data-page panel dns-upload"><div class="upload-heading"><div><h3>Upload Raw Data DNS</h3><p>File CSV / TSV / TXT dengan kolom Time, SGW, DNS Query Delay(ms), DNS Query Fail Times(times), DNS Query Success Rate(%).</p></div><span class="upload-mode-tag">DNS · APPEND MODE</span></div><div class="upload-controls"><label class="upload-file-label">Pilih File DNS<input id="dnsUploadFile" type="file" accept=".csv,.tsv,.txt,text/plain,text/csv"></label><button id="dnsPreviewUpload" class="btn" type="button">Periksa File</button><button id="dnsConfirmUpload" class="btn upload-primary" type="button" disabled>＋ Tambahkan Data DNS</button></div><div id="dnsUploadStatus" class="upload-status" role="status">Data DNS disimpan di tabel Supabase raw_data_dns secara terpisah.</div><div id="dnsUploadPreview" class="upload-preview" hidden></div></section>
+      </section>
       <section id="mapView" class="view">
         <section class="region-traffic-card panel">
           <div class="region-section-title"><div><h2>Network Map · Regional Performance</h2><span id="regionDateCaption">Ringkasan berdasarkan data CSV</span><div id="csvLoadNotice" class="csv-load-notice" hidden></div></div><div class="map-filter-row"><label>Compare · From<input id="regionFrom" type="date"></label><label>To<input id="regionTo" type="date"></label><label>Filter KQI<select id="regionMetric"><option value="Total Traffic(Byte)">Total Traffic (Byte)</option><option value="Downlink TCP Retransmission Rate(%)">DL TCP Retransmission (%)</option><option value="Uplink TCP Retransmission Rate(%)">UL TCP Retransmission (%)</option><option value="TCP Connection Success Rate (Included RST)(%)">TCP Success Rate (%)</option><option value="Downlink TCP Packet Loss Rate(%)">DL Packet Loss (%)</option><option value="Uplink TCP Packet Loss Rate(%)">UL Packet Loss (%)</option><option value="E2E Delay(ms)">E2E Delay (ms)</option><option value="SYN ACK-ACK Delay(ms)">SYN ACK-ACK Delay (ms)</option><option value="SYN-SYN ACK Delay(ms)">SYN-SYN ACK Delay (ms)</option></select></label></div></div>
