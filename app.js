@@ -608,7 +608,7 @@ function bindDashboardScreenshot(){
 }
 
 
-function dnsParseDate(v){const d=new Date(String(v??'').trim().replace(' ','T')+(String(v??'').trim().includes('Z')?'':'+07:00'));return Number.isFinite(d.getTime())?d:new Date(NaN)}
+function dnsParseDate(v){let s=String(v??'').trim();if(!s)return new Date(NaN);if(/^\\d{4}-\\d{2}-\\d{2}$/.test(s))s+='T00:00:00';if(!s.includes('T')&&s.includes(' '))s=s.replace(' ','T');const hasZone=/(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(s);const d=new Date(hasZone?s:s+'+07:00');return Number.isFinite(d.getTime())?d:new Date(NaN)}
 function dnsFromDb(r){return {id:r.id,Time:r.event_time,dt:new Date(r.event_time),SGW:r.sgw,'DNS Query Delay(ms)':r.dns_query_delay_ms,'DNS Query Fail Times(times)':r.dns_query_fail_times,'DNS Query Success Rate(%)':r.dns_query_success_rate};}
 async function readDnsRows(){const c=supabaseClient(),all=[];let last=null;while(true){let q=c.from('raw_data_dns').select('*').order('id',{ascending:true}).limit(1000);if(last!==null)q=q.gt('id',last);const {data,error}=await q;if(error)throw error;if(!data?.length)break;all.push(...data);last=data[data.length-1].id;if(data.length<1000)break;}return all.map(dnsFromDb).filter(r=>Number.isFinite(r.dt.getTime())).sort((a,b)=>a.dt-b.dt);}
 function dnsFormat(v,d=2){return v==null||!Number.isFinite(Number(v))?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:d});}
