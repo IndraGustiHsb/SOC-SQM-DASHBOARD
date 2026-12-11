@@ -79,6 +79,7 @@ function enhanceLocationFilters(){
 function setupFilters(){
  const min=rows[0].dt,max=rows[rows.length-1].dt,minDate=isoDate(min),maxDate=isoDate(max);dateFrom.value=minDate;dateTo.value=maxDate;document.getElementById('compareDateGroup').hidden=!compare.checked;document.getElementById('compareDays').value='1';circle.innerHTML='<option value="ALL">All Circle</option>'+unique('CIRCLE').map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');refreshDependent();
  ['dateFrom','dateTo','period','circle','region','branch','kabupaten','sgwFilter','compare','compareDays'].forEach(id=>{const el=document.getElementById(id);el.onchange=()=>{if(['circle','region','branch'].includes(id))refreshDependent();if(id==='compare')document.getElementById('compareDateGroup').hidden=!compare.checked;update()}});reset.onclick=()=>{dateFrom.value=minDate;dateTo.value=maxDate;period.value='15min';circle.value=region.value=branch.value=kabupaten.value='ALL';compare.checked=false;document.getElementById('compareDays').value='1';document.getElementById('compareDateGroup').hidden=true;sgwFilter.value='ALL';refreshDependent();update()};
+ if(!document.querySelector('.filter-picker'))enhanceLocationFilters();
 }
 function filterValue(id){return document.getElementById(id)?.value??'ALL'}
 function matchesLocationFilters(row){return ['circle','region','branch','kabupaten'].every(id=>{const selected=filterValue(id);return selected==='ALL'||String(row[id.toUpperCase()]??'').trim()===selected})}
@@ -90,6 +91,7 @@ function refreshDependent(){
  fillSelect('branch',uniqueFrom(subset,'BRANCH'));
  subset=subset.filter(x=>filterValue('branch')==='ALL'||String(x.BRANCH??'').trim()===filterValue('branch'));
  fillSelect('kabupaten',uniqueFrom(subset,'KABUPATEN'));
+ refreshFilterPickers();
 }
 function uniqueFrom(arr,field){return [...new Set(arr.map(x=>String(x[field]??'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
 function filtered(fromValue=dateFrom.value,toValue=dateTo.value){
