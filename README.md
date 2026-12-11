@@ -40,6 +40,8 @@ Kolom numerik kosong atau bernilai `--` disimpan sebagai `NULL`, bukan nol.
 - Network Map hanya tersedia untuk sumber Wilayah. Titik peta merupakan agregasi regional, bukan koordinat GPS cabang karena data tidak menyediakan koordinat.
 
 ## Catatan database
+Skrip pembuatan tabel dan kebijakan akses tersedia di `supabase/raw_data_dns.sql`. Jalankan skrip tersebut melalui SQL Editor hanya jika menyiapkan project Supabase baru atau tabel DNS belum tersedia. Skrip hanya menyentuh `raw_data_dns`; tidak mengubah tabel Wilayah, SGW, maupun `upload_batches`.
+
 Tabel `raw_data_dns` harus tersedia pada project Supabase yang terhubung, dengan kolom:
 `id`, `uploaded_at`, `event_time`, `sgw`, `dns_query_delay_ms`, `dns_query_fail_times`, dan `dns_query_success_rate`.
 
