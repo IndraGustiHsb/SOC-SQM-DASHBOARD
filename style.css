@@ -1556,3 +1556,20 @@ tbody tr:hover{background:#0A3452}
  #dnsView .dns-chart-canvas{height:360px;padding:8px 2px 2px}
  #dnsView .table-head{align-items:flex-start;flex-direction:column}
 }
+
+
+/* DNS date range, compare and source metadata — aligned with Wilayah/SGW */
+#dnsView .dns-filters{grid-template-columns:repeat(3,minmax(145px,1fr)) minmax(190px,1.25fr) auto auto auto;align-items:end}
+#dnsView .dns-filters .dns-compare-toggle{min-height:43px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:9px;padding:0 12px;border:1px solid rgba(55,190,245,.45);border-radius:8px;background:rgba(7,35,58,.72);color:#f1fbff;font-size:13px;font-weight:800;letter-spacing:.3px;white-space:nowrap}
+#dnsView .dns-compare-toggle input{width:18px;height:18px;min-height:18px;accent-color:#20c9ff}
+#dnsView #dnsCompareDaysGroup{min-width:135px}
+#dnsView .dns-filter-summary{display:block;padding:15px 18px}
+#dnsView .dns-filter-summary-title{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+#dnsView .dns-filter-summary-title strong{font-size:13px;letter-spacing:1.1px;color:#42ddff}
+#dnsView .dns-filter-summary-title span{font-size:13px;font-weight:700;color:#f2faff}
+#dnsView .dns-meta-chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+#dnsView .dns-meta-chip{min-width:0;display:flex;flex-direction:column;gap:6px;padding:11px 13px;border:1px solid rgba(50,167,220,.42);border-radius:8px;background:linear-gradient(145deg,rgba(8,48,76,.9),rgba(5,26,46,.95))}
+#dnsView .dns-meta-chip small{font-size:10px;font-weight:900;letter-spacing:1px;color:#6edfff}
+#dnsView .dns-meta-chip strong{font-size:12px;line-height:1.4;color:#f4fbff;overflow-wrap:anywhere}
+@media(max-width:1250px){#dnsView .dns-filters{grid-template-columns:repeat(3,minmax(0,1fr))}#dnsView .dns-meta-chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){#dnsView .dns-filters{grid-template-columns:1fr}#dnsView .dns-meta-chips{grid-template-columns:repeat(2,minmax(0,1fr))}#dnsView .dns-meta-chip{padding:10px}#dnsView .dns-meta-chip small{font-size:9px}#dnsView .dns-meta-chip strong{font-size:11px}#dnsView .dns-filter-summary-title{align-items:flex-start;flex-direction:column;gap:6px}}
