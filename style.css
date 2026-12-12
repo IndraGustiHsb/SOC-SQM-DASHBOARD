@@ -1496,3 +1496,63 @@ tbody tr:hover{background:#0A3452}
 .dns-preview-note{padding:10px;color:#a9d5ee;font-size:11px}
 @media(max-width:900px){.dns-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.dns-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dns-chart-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.dns-heading{align-items:flex-start;flex-direction:column}.dns-filters{grid-template-columns:1fr}.dns-kpi{padding:13px}.dns-kpi strong{font-size:21px}}
+
+
+/* DNS readability and larger monitoring workspace */
+#dnsView{padding-top:16px}
+#dnsView .dns-heading{padding:24px 26px;min-height:126px;border-color:rgba(55,190,245,.72);box-shadow:inset 0 0 32px rgba(0,174,255,.12),0 10px 28px rgba(0,0,0,.25)}
+#dnsView .dns-kicker{font-size:12px;letter-spacing:2.2px}
+#dnsView .dns-heading h2{font-size:clamp(25px,2.1vw,32px);line-height:1.2;margin:9px 0}
+#dnsView .dns-heading p{font-size:14px;line-height:1.55}
+#dnsView .dns-live{font-size:12px}
+#dnsView .dns-filters{padding:20px 22px;gap:16px}
+#dnsView .dns-filters label{font-size:12px;letter-spacing:.65px;color:#e0f4ff}
+#dnsView .dns-filters input,#dnsView .dns-filters select{min-height:43px;padding:11px 12px;font-size:13px;border-color:#267eaa}
+#dnsView .dns-filters .dns-multiselect select{height:142px;min-height:142px;line-height:1.7;font-size:13px}
+#dnsView .dns-filters .btn{min-height:42px;padding:10px 18px;font-size:13px;font-weight:800}
+#dnsView .dns-filter-summary{padding:16px 20px;min-height:58px;font-size:14px;gap:18px}
+#dnsView .dns-filter-summary strong{font-size:13px;letter-spacing:1.1px}
+#dnsView #dnsFilterSummary{font-size:14px;font-weight:700;color:#f1fbff}
+#dnsView .dns-kpi-grid{gap:16px;margin:18px 0 20px}
+#dnsView .dns-kpi{min-height:145px;padding:22px 23px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(210,245,255,.08)}
+#dnsView .dns-kpi span{font-size:12px;letter-spacing:1.15px;color:#d2eafa}
+#dnsView .dns-kpi strong{font-size:clamp(28px,2.3vw,36px);line-height:1.2;margin:15px 0 9px}
+#dnsView .dns-kpi small{font-size:12px;color:#c0d9eb;line-height:1.45}
+#dnsView .dns-chart-grid{gap:18px;margin:0 0 20px}
+#dnsView .dns-chart-grid .chart-card{height:auto;min-height:500px;padding:20px 20px 14px;border-radius:14px;border-color:rgba(64,183,235,.65);box-shadow:inset 0 1px 0 rgba(220,245,255,.07),0 10px 28px rgba(0,0,0,.28),0 0 18px rgba(0,160,230,.08)}
+#dnsView .dns-chart-grid .chart-head{min-height:48px;align-items:flex-start;flex-direction:column;gap:7px}
+#dnsView .dns-chart-grid .chart-head h3{font-size:15px;line-height:1.35;letter-spacing:.45px;color:#f4fbff}
+#dnsView .dns-chart-grid .dns-chart-sub{font-size:12px;line-height:1.45;color:#c2dced}
+#dnsView .dns-chart-canvas{height:420px;padding:10px 8px 4px}
+#dnsView .table-head h2{font-size:17px}
+#dnsView .table-head h2 span,#dnsView .table-head p{font-size:12px}
+#dnsView .table-wrap table{font-size:12px}
+#dnsView .table-wrap th,#dnsView .table-wrap td{padding:10px 12px}
+#dnsView .dns-upload{padding:22px}
+#dnsView .dns-upload .upload-heading h3{font-size:17px}
+#dnsView .dns-upload .upload-heading p{font-size:12px;line-height:1.55}
+#dnsView .dns-upload .upload-status{font-size:12px}
+@media(max-width:1100px){
+ #dnsView .dns-chart-grid{grid-template-columns:1fr}
+ #dnsView .dns-chart-grid .chart-card{min-height:470px}
+ #dnsView .dns-chart-canvas{height:390px}
+}
+@media(max-width:650px){
+ #dnsView{padding-top:10px}
+ #dnsView .dns-heading{padding:17px;gap:12px}
+ #dnsView .dns-heading h2{font-size:23px}
+ #dnsView .dns-heading p{font-size:12px}
+ #dnsView .dns-filters{padding:15px;gap:12px}
+ #dnsView .dns-filter-summary{align-items:flex-start;flex-direction:column;gap:7px}
+ #dnsView .dns-kpi-grid{gap:10px}
+ #dnsView .dns-kpi{min-height:122px;padding:15px 13px}
+ #dnsView .dns-kpi span{font-size:10px;letter-spacing:.6px}
+ #dnsView .dns-kpi strong{font-size:24px;margin:10px 0 6px}
+ #dnsView .dns-kpi small{font-size:10px}
+ #dnsView .dns-chart-grid{gap:12px}
+ #dnsView .dns-chart-grid .chart-card{min-height:430px;padding:14px 11px 10px}
+ #dnsView .dns-chart-grid .chart-head h3{font-size:13px}
+ #dnsView .dns-chart-grid .dns-chart-sub{font-size:10px}
+ #dnsView .dns-chart-canvas{height:360px;padding:8px 2px 2px}
+ #dnsView .table-head{align-items:flex-start;flex-direction:column}
+}
