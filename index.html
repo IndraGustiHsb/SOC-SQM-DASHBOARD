@@ -143,6 +143,8 @@
           <label>Date To<input id="dnsDateTo" type="date"></label>
           <label>Period<select id="dnsPeriod"><option value="15min">15 Minutes</option><option value="hourly">Hourly</option><option value="daily">Daily</option></select></label>
           <label class="dns-multiselect">SGW · Multi Select<select id="dnsSgwFilter" multiple size="5" aria-label="Pilih satu atau beberapa SGW"></select></label>
+          <label class="dns-compare-toggle"><input id="dnsCompare" type="checkbox"> Compare</label>
+          <label>Compare Period<select id="dnsCompareDays" disabled><option value="1">D-1</option><option value="2">D-2</option><option value="3">D-3</option><option value="4">D-4</option><option value="5">D-5</option><option value="6">D-6</option><option value="7">D-7</option></select></label>
           <button id="dnsReset" class="btn" type="button">Reset</button>
         </section>
         <section class="dns-filter-summary panel"><strong>FILTER DNS AKTIF</strong><span id="dnsFilterSummary">Semua SGW</span></section>
