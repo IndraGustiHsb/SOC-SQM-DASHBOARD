@@ -139,15 +139,18 @@
       <section id="dnsView" class="view">
         <section class="dns-heading panel"><div><span class="dns-kicker">SERVICE QUALITY MANAGEMENT · DNS</span><h2>DNS PERFORMANCE MONITORING</h2><p>Pemantauan performa DNS per SGW · dataset terpisah dari Wilayah dan SGW Traffic</p></div><span class="dns-live"><i></i> DNS DATA SOURCE</span></section>
         <section class="dns-filters panel">
-          <label>Date From<input id="dnsDateFrom" type="date"></label>
-          <label>Date To<input id="dnsDateTo" type="date"></label>
+          <label>From Date<input id="dnsDateFrom" type="date"></label>
+          <label>To Date<input id="dnsDateTo" type="date"></label>
           <label>Period<select id="dnsPeriod"><option value="15min">15 Minutes</option><option value="hourly">Hourly</option><option value="daily">Daily</option></select></label>
           <label class="dns-multiselect">SGW · Multi Select<select id="dnsSgwFilter" multiple size="5" aria-label="Pilih satu atau beberapa SGW"></select></label>
           <label class="dns-compare-toggle"><input id="dnsCompare" type="checkbox"> Compare</label>
           <label id="dnsCompareDaysGroup" hidden>Compare Period<select id="dnsCompareDays" disabled><option value="1">D-1</option><option value="2">D-2</option><option value="3">D-3</option><option value="4">D-4</option><option value="5">D-5</option><option value="6">D-6</option><option value="7">D-7</option></select></label>
           <button id="dnsReset" class="btn" type="button">Reset</button>
         </section>
-        <section class="dns-filter-summary panel"><strong>FILTER DNS AKTIF</strong><span id="dnsFilterSummary">Semua SGW</span></section>
+        <section class="dns-filter-summary panel" aria-live="polite">
+          <div class="dns-filter-summary-title"><strong>DNS FILTER SUMMARY</strong><span id="dnsFilterSummary">Semua SGW</span></div>
+          <div id="dnsMetaChips" class="dns-meta-chips"></div>
+        </section>
         <section id="dnsKpis" class="dns-kpi-grid"></section>
         <section class="dns-chart-grid"><article class="chart-card"><div class="chart-head"><h3>DNS QUERY SUCCESS RATE (%)</h3><span class="dns-chart-sub">Average per interval · legend by selected SGW</span></div><div class="dns-chart-canvas"><canvas id="dnsSuccessChart"></canvas></div></article><article class="chart-card"><div class="chart-head"><h3>DNS QUERY DELAY (ms)</h3><span class="dns-chart-sub">Average per interval · legend by selected SGW</span></div><div class="dns-chart-canvas"><canvas id="dnsDelayChart"></canvas></div></article><article class="chart-card"><div class="chart-head"><h3>DNS QUERY FAIL TIME</h3><span class="dns-chart-sub">Total per interval · legend by selected SGW</span></div><div class="dns-chart-canvas"><canvas id="dnsFailChart"></canvas></div></article></section>
         <section class="table-panel panel"><div class="table-head"><div><h2>DNS Query Detail <span>(Latest 500 Records)</span></h2><p>Raw DNS monitoring data berdasarkan filter SGW dan tanggal.</p></div><button id="dnsDownload" class="btn" type="button">⇩ Download DNS CSV</button></div><div class="table-wrap"><table><thead id="dnsTableHead"></thead><tbody id="dnsTableBody"></tbody></table></div></section>
