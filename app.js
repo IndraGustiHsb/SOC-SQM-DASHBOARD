@@ -552,7 +552,7 @@ function bindDashboardScreenshot(){
  button.dataset.bound='1';
  button.addEventListener('click',async()=>{
   const original=button.innerHTML,previousChartDprs=[];
-  button.disabled=true;button.innerHTML='<span>⏳</span><span> COPYING HD...</span>';
+  button.disabled=true;button.innerHTML='<span>⏳</span><span> COPYING...</span>';
   try{
    if(typeof window.html2canvas!=='function')throw new Error('Library screenshot belum termuat. Muat ulang halaman dengan Ctrl + F5.');
    if(!navigator.clipboard||typeof navigator.clipboard.write!=='function'||typeof ClipboardItem==='undefined')
@@ -562,11 +562,15 @@ function bindDashboardScreenshot(){
    Object.values(charts).concat(Object.values(dnsCharts)).forEach(chart=>{
     if(!chart||!chart.canvas)return;
     previousChartDprs.push({chart,dpr:chart.options.devicePixelRatio});
-    chart.options.devicePixelRatio=3;chart.resize();
+    chart.options.devicePixelRatio=1.5;chart.resize();
    });
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   const captureWidth=Math.max(target.scrollWidth,target.clientWidth,1);
+   const captureHeight=Math.max(target.scrollHeight,target.offsetHeight,1);
+   // Batasi dimensi dan total piksel agar hasil mudah ditempel ke WhatsApp.
+   const renderScale=Math.min(1.5,1800/captureWidth,12000/captureHeight,Math.sqrt(12000000/(captureWidth*captureHeight)));
    const canvas=await window.html2canvas(target,{
-    backgroundColor:'#030b16',scale:3,useCORS:true,allowTaint:false,logging:false,
+    backgroundColor:'#030b16',scale:Math.max(.5,renderScale),useCORS:true,allowTaint:false,logging:false,
     scrollX:0,scrollY:0,
     windowWidth:Math.max(document.documentElement.clientWidth,target.scrollWidth),
     windowHeight:Math.max(target.scrollHeight,target.offsetHeight),
@@ -621,12 +625,15 @@ function bindDashboardScreenshot(){
      clonedDoc.body.style.background='#030b16';clonedDoc.documentElement.style.height='auto';
     }
    });
-   const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('PNG tidak berhasil dibuat.')),'image/png'));
-   await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
-   button.innerHTML='<span>✓</span><span> COPIED HD</span>';
-   button.title='Screenshot PNG HD sudah disalin. Buka WhatsApp lalu tekan Ctrl + V.';
+   // JPEG berkualitas tinggi jauh lebih kecil daripada PNG untuk screenshot dashboard.
+   const jpegSupported=typeof ClipboardItem.supports!=='function'||ClipboardItem.supports('image/jpeg');
+   const mime=jpegSupported?'image/jpeg':'image/png';
+   const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('Gambar screenshot tidak berhasil dibuat.')),mime,jpegSupported?.82:undefined));
+   await navigator.clipboard.write([new ClipboardItem({[mime]:blob})]);
+   button.innerHTML='<span>✓</span><span> COPIED</span>';
+   button.title='Screenshot terkompresi sudah disalin. Buka WhatsApp lalu tekan Ctrl + V.';
    if(window.__socScreenshotReset)clearTimeout(window.__socScreenshotReset);
-   window.__socScreenshotReset=setTimeout(()=>{button.innerHTML=original;button.title='Salin screenshot dashboard HD ke clipboard';},2500);
+   window.__socScreenshotReset=setTimeout(()=>{button.innerHTML=original;button.title='Salin screenshot dashboard terkompresi ke clipboard';},2500);
   }catch(error){
    console.error('Dashboard screenshot copy failed:',error);
    alert('Screenshot belum berhasil disalin. '+(error?.message||error)+' Pastikan izin clipboard diizinkan.');
