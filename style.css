@@ -1846,10 +1846,3 @@ tbody tr:hover{background:#0A3452}
 .active-filter-chip-area strong{font-size:17px;color:#fff;letter-spacing:.45px;text-shadow:0 0 15px rgba(0,230,255,.78),0 1px 2px rgba(0,0,0,.55)}
 @media(max-width:650px){.active-filter-chip-area{padding:9px 12px}.active-filter-chip-area strong{font-size:15px}}
 
-
-/* HD screenshot and WhatsApp share actions */
-.topbar .whatsapp-btn{border-color:#25d366;background:linear-gradient(135deg,#075b3b,#063b32);color:#9cffc2;box-shadow:0 0 13px rgba(37,211,102,.16)}
-.topbar .whatsapp-btn:hover{background:linear-gradient(135deg,#087a4c,#07513e);box-shadow:0 0 19px rgba(37,211,102,.35)}
-.topbar .whatsapp-btn:disabled{opacity:.45!important;cursor:not-allowed}
-.topbar .screenshot-btn{min-width:118px}
-@media(max-width:800px){.topbar .screenshot-btn{min-width:34px;width:34px;padding:0}.topbar .screenshot-btn span{display:none}}
