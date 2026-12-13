@@ -1795,3 +1795,40 @@ tbody tr:hover{background:#0A3452}
 #dnsView .dns-legend-item.is-compare i{border-top-color:#ffca58!important;border-top-style:dashed}
 #dnsView .dns-legend-item.is-muted{opacity:.35}
 @media(max-width:760px){#dnsView .dns-filter-summary{align-items:flex-start;flex-direction:column}#dnsView .dns-meta-chips{flex:1 1 100%;width:100%}#dnsView .dns-meta-chip{max-width:100%;flex-wrap:wrap}}
+
+
+/* Explicitly reserve a visible bottom row for DNS chart legends */
+#dnsView .dns-chart-grid .chart-card{display:flex!important;flex-direction:column!important;overflow:visible!important}
+#dnsView .dns-chart-grid .dns-chart-canvas{flex:1 1 auto!important;min-height:220px!important;height:auto!important;max-height:none!important;overflow:visible!important}
+#dnsView .dns-chart-grid .dns-chart-canvas canvas{display:block!important}
+#dnsView .dns-chart-grid .dns-custom-legend{
+ position:relative!important;display:flex!important;flex:0 0 auto!important;
+ min-height:42px!important;width:100%!important;box-sizing:border-box!important;
+ align-items:center!important;justify-content:center!important;flex-wrap:wrap!important;
+ gap:8px!important;padding:9px 6px 2px!important;margin:7px 0 0!important;
+ border-top:1px solid rgba(105,180,216,.28)!important;
+ visibility:visible!important;opacity:1!important;z-index:2
+}
+#dnsView .dns-chart-grid .dns-legend-item{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-height:32px!important;padding:6px 10px!important;gap:8px!important;
+ color:var(--legend-color)!important;font-size:11px!important;font-weight:900!important;
+ line-height:1.25!important;white-space:normal!important;
+ background:linear-gradient(180deg,#12344d,#061b2d)!important;
+ border:1px solid var(--legend-color)!important;border-radius:7px!important;
+ text-shadow:0 0 7px var(--legend-color)!important;
+ box-shadow:0 0 9px color-mix(in srgb,var(--legend-color) 25%,transparent),inset 0 1px 0 rgba(255,255,255,.1)!important
+}
+#dnsView .dns-chart-grid .dns-legend-item span{color:var(--legend-color)!important}
+#dnsView .dns-chart-grid .dns-legend-item i{
+ width:27px!important;flex:0 0 27px!important;height:0!important;
+ border-top:3px solid var(--legend-color)!important;
+ filter:drop-shadow(0 0 4px var(--legend-color))!important
+}
+#dnsView .dns-chart-grid .dns-legend-item.is-compare{--legend-color:#ffca58!important}
+#dnsView .dns-chart-grid .dns-legend-item.is-compare i{border-top-style:dashed!important}
+#dnsView .dns-chart-grid .dns-legend-item.is-muted{opacity:.32!important;filter:grayscale(.65)}
+@media(max-width:760px){
+ #dnsView .dns-chart-grid .dns-custom-legend{justify-content:flex-start!important}
+ #dnsView .dns-chart-grid .dns-legend-item{font-size:10px!important}
+}
