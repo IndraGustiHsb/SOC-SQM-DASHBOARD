@@ -365,7 +365,9 @@ async function readSupabaseRows(mode){
   lastId=data[data.length-1].id;
   if(data.length<pageSize)break;
  }
- return all.map(row=>fromDatabaseRow(row,mode)).filter(row=>Number.isFinite(row.dt.getTime())).sort((a,b)=>a.dt-b.dt);
+ const normalized=all.map(row=>fromDatabaseRow(row,mode)).filter(row=>Number.isFinite(row.dt.getTime())).sort((a,b)=>a.dt-b.dt);
+ // Apply the same location-column normalization used by CSV imports before building cascading filters.
+ return mode==='wilayah'?normalizeLocationHierarchy(normalized):normalized;
 }
 async function writeSupabaseRows(mode,fileName,data){
  const client=supabaseClient(),table=mode==='wilayah'?'raw_data_wilayah':'raw_data_sgw',conflict=mode==='wilayah'?'fifteen_minutes,circle,region,branch,kabupaten':'fifteen_minutes,sgw';
