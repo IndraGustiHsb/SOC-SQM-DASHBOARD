@@ -1573,3 +1573,54 @@ tbody tr:hover{background:#0A3452}
 #dnsView .dns-meta-chip strong{font-size:12px;line-height:1.4;color:#f4fbff;overflow-wrap:anywhere}
 @media(max-width:1250px){#dnsView .dns-filters{grid-template-columns:repeat(3,minmax(0,1fr))}#dnsView .dns-meta-chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){#dnsView .dns-filters{grid-template-columns:1fr}#dnsView .dns-meta-chips{grid-template-columns:repeat(2,minmax(0,1fr))}#dnsView .dns-meta-chip{padding:10px}#dnsView .dns-meta-chip small{font-size:9px}#dnsView .dns-meta-chip strong{font-size:11px}#dnsView .dns-filter-summary-title{align-items:flex-start;flex-direction:column;gap:6px}}
+
+
+/* DNS dashboard — balanced full-size monitoring layout */
+#dnsView{width:100%;max-width:none;padding:18px 18px 30px}
+#dnsView .dns-heading{min-height:104px;padding:20px 24px;margin-bottom:16px}
+#dnsView .dns-filters{grid-template-columns:repeat(4,minmax(145px,1fr)) minmax(190px,1.25fr) auto auto;align-items:end;gap:14px}
+#dnsView .dns-filters .dns-multiselect{grid-column:auto}
+#dnsView .dns-filters .dns-multiselect select{height:92px;min-height:92px}
+#dnsView .dns-filter-summary{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 18px;margin-bottom:16px}
+#dnsView .dns-filter-summary-title{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+#dnsView .dns-meta-chips{display:flex;flex-wrap:wrap;gap:8px}
+#dnsView .dns-meta-chips>*{font-size:12px}
+#dnsView .dns-kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 16px}
+#dnsView .dns-kpi{min-height:132px;padding:20px 22px;position:relative;overflow:hidden}
+#dnsView .dns-kpi:after{content:"";position:absolute;width:120px;height:120px;right:-35px;bottom:-58px;border-radius:50%;background:radial-gradient(circle,rgba(65,210,255,.12),transparent 70%);pointer-events:none}
+#dnsView .dns-kpi span{font-size:12px;line-height:1.4;letter-spacing:1.1px}
+#dnsView .dns-kpi strong{font-size:clamp(27px,2.2vw,38px);margin:12px 0 7px;line-height:1.15}
+#dnsView .dns-kpi small{font-size:12px;line-height:1.5}
+#dnsView .dns-chart-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 18px;align-items:stretch}
+#dnsView .dns-chart-grid .chart-card{display:flex;flex-direction:column;min-width:0;min-height:430px;height:auto;padding:18px 18px 14px;overflow:hidden}
+#dnsView .dns-chart-grid .chart-head{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:58px;margin-bottom:4px}
+#dnsView .dns-chart-grid .chart-head h3{font-size:14px;line-height:1.4;margin:0}
+#dnsView .dns-chart-grid .dns-chart-sub{font-size:11px;line-height:1.45}
+#dnsView .dns-chart-canvas{position:relative;flex:1 1 auto;width:100%;height:330px;min-height:300px;max-height:380px;padding:8px 4px 2px}
+#dnsView .dns-chart-canvas canvas{display:block;width:100%!important;height:100%!important}
+#dnsView .dns-chart-grid .chart-card .chart-head+ .dns-chart-canvas{margin-top:4px}
+#dnsView .table-panel{margin-top:16px}
+#dnsView .dns-upload{margin-top:16px}
+@media(max-width:1250px){
+ #dnsView .dns-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #dnsView .dns-chart-grid{grid-template-columns:1fr}
+ #dnsView .dns-chart-grid .chart-card{min-height:390px}
+ #dnsView .dns-chart-canvas{height:310px;min-height:280px}
+}
+@media(max-width:760px){
+ #dnsView{padding:10px}
+ #dnsView .dns-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #dnsView .dns-kpi{min-height:116px;padding:15px}
+ #dnsView .dns-kpi strong{font-size:clamp(22px,5vw,30px)}
+ #dnsView .dns-filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px}
+ #dnsView .dns-filters .dns-multiselect{grid-column:1/-1}
+ #dnsView .dns-filter-summary{align-items:flex-start;flex-direction:column}
+ #dnsView .dns-chart-grid .chart-card{padding:14px;min-height:350px}
+ #dnsView .dns-chart-canvas{height:280px;min-height:250px}
+}
+@media(max-width:460px){
+ #dnsView .dns-kpi-grid{grid-template-columns:1fr 1fr}
+ #dnsView .dns-filters{grid-template-columns:1fr}
+ #dnsView .dns-filters .dns-multiselect{grid-column:auto}
+ #dnsView .dns-chart-canvas{height:250px;min-height:230px}
+}
