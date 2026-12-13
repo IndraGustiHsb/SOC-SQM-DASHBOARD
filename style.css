@@ -1913,7 +1913,7 @@ tbody tr:hover{background:#0A3452}
 .kpi.no-data{border-color:#28516c}
 .kpi.no-data .value{color:#e4f0f8}
 .kpi.no-data .kpi-note{color:#c0d7e8}
-@media(max-width:1400px){
+@media(max-width:1200px){
   .kpi-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 @media(max-width:900px){
