@@ -1925,3 +1925,13 @@ tbody tr:hover{background:#0A3452}
   .kpi h3{font-size:10px;min-height:30px}
   .kpi .value{font-size:21px}
 }
+
+/* Keep all nine Wilayah/SGW KPI cards on a single desktop row. */
+@media (min-width:901px){
+  .kpi-grid{grid-template-columns:repeat(9,minmax(0,1fr));gap:7px}
+  .kpi-grid .kpi-secondary{grid-column:auto;min-height:122px;padding:11px 9px;opacity:1;border-style:solid;background:linear-gradient(135deg,#08223a,#041628)}
+  .kpi-grid .kpi-secondary h3{font-size:11px;color:#d8edfa}
+  .kpi-grid .kpi-secondary .value{font-size:23px;margin-top:0;color:#f3faff}
+  .kpi-grid .kpi-secondary .icon{width:30px;height:30px;font-size:17px;opacity:1}
+  .kpi-grid .kpi-secondary .delta,.kpi-grid .kpi-secondary .vs{font-size:inherit}
+}
