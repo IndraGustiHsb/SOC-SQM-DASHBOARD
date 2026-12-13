@@ -56,28 +56,30 @@ function normalizeLocationHierarchy(data){
  });
 }
 function unique(field){return [...new Set(rows.map(r=>String(r[field]??'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
-function fillSelect(id,vals){const el=document.getElementById(id),old=el.value;el.innerHTML='<option value="ALL">All '+(id==='region'?'Region':id==='circle'?'Circle':id==='branch'?'Branch':'Kabupaten')+'</option>'+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');el.value=vals.includes(old)?old:'ALL';}
+function fillSelect(id,vals){const el=document.getElementById(id),old=el.value,name=id==='region'?'Region':id==='circle'?'Circle':id==='branch'?'Branch':'Kabupaten';el.innerHTML='<option value="ALL">Semua '+name+'</option>'+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');el.value=vals.includes(old)?old:'ALL';}
 function refreshFilterPickers(){document.querySelectorAll('.filter-picker').forEach(picker=>picker._syncOptions?.())}
 function enhanceLocationFilters(){
  ['circle','region','branch','kabupaten'].forEach(id=>{
-  const select=document.getElementById(id),label=select.closest('label'),picker=document.createElement('div');
+  const select=document.getElementById(id),picker=document.createElement('div');
   picker.className='filter-picker';picker.innerHTML='<input type="text" autocomplete="off" aria-haspopup="listbox"><button type="button" class="filter-picker-toggle" aria-label="Buka pilihan">⌄</button><div class="filter-picker-menu" role="listbox"></div>';
   const input=picker.querySelector('input'),toggle=picker.querySelector('button'),menu=picker.querySelector('.filter-picker-menu');
+  const name=id==='region'?'Region':id==='circle'?'Circle':id==='branch'?'Branch':'Kabupaten';
+  input.placeholder='Pilih '+name+'...';
   select.classList.add('filter-native-hidden');select.insertAdjacentElement('afterend',picker);
-  const close=()=>{picker.classList.remove('open');input.setAttribute('aria-expanded','false')};
-  const sync=()=>{input.value=select.options[select.selectedIndex]?.text||'';menu.replaceChildren();[...select.options].forEach(option=>{const item=document.createElement('button');item.type='button';item.className='filter-picker-option';item.setAttribute('role','option');item.textContent=option.text;item.dataset.value=option.value;item.addEventListener('click',()=>{select.value=option.value;input.value=option.text;close();select.dispatchEvent(new Event('change',{bubbles:true}))});menu.append(item)});filterMenu()};
+  const close=()=>{picker.classList.remove('open');input.setAttribute('aria-expanded','false');input.value=select.value==='ALL'?'':(select.options[select.selectedIndex]?.text||'')};
   const filterMenu=()=>{const query=input.value.trim().toLocaleLowerCase();let visible=0;menu.querySelectorAll('.filter-picker-option').forEach(item=>{const match=!query||item.textContent.toLocaleLowerCase().includes(query);item.hidden=!match;if(match)visible++});menu.dataset.empty=visible?'':'true'};
-  const open=()=>{picker.classList.add('open');input.setAttribute('aria-expanded','true');filterMenu()};
+  const sync=()=>{input.value=select.value==='ALL'?'':(select.options[select.selectedIndex]?.text||'');menu.replaceChildren();[...select.options].forEach(option=>{const item=document.createElement('button');item.type='button';item.className='filter-picker-option';item.setAttribute('role','option');item.textContent=option.text;item.dataset.value=option.value;item.addEventListener('click',()=>{select.value=option.value;close();select.dispatchEvent(new Event('change',{bubbles:true}))});menu.append(item)});filterMenu()};
+  const open=(resetQuery=false)=>{picker.classList.add('open');input.setAttribute('aria-expanded','true');if(resetQuery)input.value='';filterMenu()};
   input.setAttribute('role','combobox');input.setAttribute('aria-expanded','false');input.setAttribute('aria-autocomplete','list');
-  input.addEventListener('focus',()=>{input.select();open()});input.addEventListener('input',()=>{open();filterMenu()});
-  input.addEventListener('keydown',event=>{if(event.key==='Escape')close();if(event.key==='Enter'){event.preventDefault();menu.querySelector('.filter-picker-option:not([hidden])')?.click()}});
-  toggle.addEventListener('click',()=>picker.classList.contains('open')?close():(input.focus(),open()));
+  input.addEventListener('focus',()=>open(true));input.addEventListener('input',()=>open(false));
+  input.addEventListener('keydown',event=>{if(event.key==='Escape'){close();input.blur()}if(event.key==='Enter'){event.preventDefault();menu.querySelector('.filter-picker-option:not([hidden])')?.click()}});
+  toggle.addEventListener('click',()=>picker.classList.contains('open')?close():(input.focus(),open(true)));
   document.addEventListener('click',event=>{if(!picker.contains(event.target))close()});
   picker._syncOptions=sync;sync();
  });
 }
 function setupFilters(){
- const min=rows[0].dt,max=rows[rows.length-1].dt,minDate=isoDate(min),maxDate=isoDate(max);dateFrom.value=minDate;dateTo.value=maxDate;document.getElementById('compareDateGroup').hidden=!compare.checked;document.getElementById('compareDays').value='1';circle.innerHTML='<option value="ALL">All Circle</option>'+unique('CIRCLE').map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');refreshDependent();
+ const min=rows[0].dt,max=rows[rows.length-1].dt,minDate=isoDate(min),maxDate=isoDate(max);dateFrom.value=minDate;dateTo.value=maxDate;document.getElementById('compareDateGroup').hidden=!compare.checked;document.getElementById('compareDays').value='1';circle.innerHTML='<option value="ALL">Semua Circle</option>'+unique('CIRCLE').map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');refreshDependent();
  ['dateFrom','dateTo','period','circle','region','branch','kabupaten','sgwFilter','compare','compareDays'].forEach(id=>{const el=document.getElementById(id);el.onchange=()=>{if(['circle','region','branch'].includes(id))refreshDependent();if(id==='compare')document.getElementById('compareDateGroup').hidden=!compare.checked;update()}});reset.onclick=()=>{dateFrom.value=minDate;dateTo.value=maxDate;period.value='15min';circle.value=region.value=branch.value=kabupaten.value='ALL';compare.checked=false;document.getElementById('compareDays').value='1';document.getElementById('compareDateGroup').hidden=true;sgwFilter.value='ALL';refreshDependent();update()};
  if(!document.querySelector('.filter-picker'))enhanceLocationFilters();
 }
@@ -409,7 +411,7 @@ function activateDataSource(mode){
  if(!rows.length){['kpis','charts','tableHead','tableBody','dataHead','dataBody'].forEach(id=>document.getElementById(id).innerHTML='');notice.hidden=false;notice.classList.add('is-warning');notice.textContent=mode==='sgw'?'Raw Data SGW belum tersedia. Tambahkan nama file ke sgw_files di data/manifest.json.':'Raw Data Wilayah belum tersedia.';document.getElementById('regionDateCaption').textContent='Tidak ada data untuk sumber yang dipilih.';return}
  const min=rows[0].dt,max=rows[rows.length-1].dt,minDate=isoDate(min),maxDate=isoDate(max);
  setupFilters();
- circle.innerHTML='<option value="ALL">All Circle</option>'+unique('CIRCLE').map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');refreshDependent();
+ circle.innerHTML='<option value="ALL">Semua Circle</option>'+unique('CIRCLE').map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');refreshDependent();
  const sgwSelect=document.getElementById('sgwFilter'),old=sgwSelect.value;sgwSelect.innerHTML='<option value="ALL">All SGW</option>'+unique('SGW').map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');if(unique('SGW').includes(old))sgwSelect.value=old;
  document.getElementById('compareDateGroup').hidden=!compare.checked;
  renderTable(rows,'dataBody','dataHead',1000);update();
