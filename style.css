@@ -1773,3 +1773,5 @@ tbody tr:hover{background:#0A3452}
  #dnsView .dns-filters .dns-multiselect{grid-column:1/-1}
  #dnsView .dns-custom-legend{justify-content:flex-start}
 }
+
+#dnsView .dns-filters .dns-multiselect select{height:104px!important;min-height:104px!important;line-height:1.5;padding:7px 9px!important}
