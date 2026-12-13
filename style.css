@@ -1720,3 +1720,6 @@ tbody tr:hover{background:#0A3452}
  #dnsView #dnsCompareDaysGroup,#dnsView #dnsReset{grid-column:auto;grid-row:auto}
  #dnsView .dns-meta-chips{grid-template-columns:1fr}
 }
+
+/* Keep collapsed compare controls truly hidden until Compare is enabled */
+#dnsView #dnsCompareDaysGroup[hidden]{display:none!important}
