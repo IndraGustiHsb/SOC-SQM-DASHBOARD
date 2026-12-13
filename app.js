@@ -546,83 +546,57 @@ function initializeDashboard(payload){
  const first=datasets.wilayah.length?'wilayah':datasets.sgw.length?'sgw':'wilayah';document.getElementById('dataSource').value=first;activateDataSource(first);
  const clock=document.querySelector('.clock');if(clock){clock.textContent=new Date().toLocaleTimeString('en-GB',{hour12:false});setInterval(()=>{clock.textContent=new Date().toLocaleTimeString('en-GB',{hour12:false})},1000);}
 }
-let lastDashboardPng=null,lastDashboardPngName='SOC-SQM-Dashboard-HD.png';
-function downloadDashboardPng(blob,name){
- const url=URL.createObjectURL(blob),link=document.createElement('a');
- link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();
- setTimeout(()=>URL.revokeObjectURL(url),30000);
-}
-async function createDashboardPng(){
- if(typeof window.html2canvas!=='function')throw new Error('Library screenshot belum termuat. Periksa koneksi lalu muat ulang halaman.');
- const target=document.querySelector('.view.active-view');
- if(!target)throw new Error('Tampilan dashboard yang aktif tidak ditemukan.');
- const canvas=await window.html2canvas(target,{
-  backgroundColor:'#030b16',scale:3,useCORS:true,allowTaint:false,logging:false,
-  scrollX:0,scrollY:0,
-  windowWidth:Math.max(document.documentElement.clientWidth,target.scrollWidth),
-  windowHeight:Math.max(target.scrollHeight,target.offsetHeight),
-  onclone:clonedDoc=>{
-   const area=clonedDoc.querySelector('.view.active-view');
-   if(!area)return;
-   area.style.display='block';area.style.height='auto';area.style.minHeight='0';
-   area.style.maxHeight='none';area.style.overflow='visible';area.style.paddingBottom='28px';
-   area.querySelectorAll('canvas').forEach(node=>{node.style.maxWidth='100%';});
-   clonedDoc.body.style.background='#030b16';
-   clonedDoc.documentElement.style.height='auto';
-  }
- });
- return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG gagal dibuat oleh browser.')),'image/png'));
-}
 function bindDashboardScreenshot(){
  const button=document.getElementById('captureDashboard');
- const shareButton=document.getElementById('shareDashboard');
- if(button&&button.dataset.bound!=='1'){
-  button.dataset.bound='1';
-  button.addEventListener('click',async()=>{
-   const original=button.innerHTML;button.disabled=true;button.innerHTML='<span>⏳</span><span> MEMBUAT HD...</span>';
-   try{
-    const blob=await createDashboardPng();
-    const stamp=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Jakarta'}).replace(/[ :]/g,'-');
-    lastDashboardPngName='SOC-SQM-'+(document.querySelector('.view.active-view')?.id||'Dashboard')+'-'+stamp+'-HD.png';
-    lastDashboardPng=blob;
-    downloadDashboardPng(blob,lastDashboardPngName);
-    button.innerHTML='<span>✓</span><span> PNG HD TERSIMPAN</span>';
-    button.title='PNG HD berhasil dibuat dan diunduh. Lanjutkan dengan tombol WhatsApp.';
-    if(shareButton)shareButton.disabled=false;
-   }catch(error){
-    console.error('Dashboard screenshot failed:',error);
-    alert('Screenshot gagal dibuat: '+(error?.message||error));
-   }finally{
-    button.disabled=false;
-    if(button.innerHTML.includes('MEMBUAT HD'))button.innerHTML=original;
-   }
-  });
- }
- if(shareButton&&shareButton.dataset.bound!=='1'){
-  shareButton.dataset.bound='1';shareButton.disabled=!lastDashboardPng;
-  shareButton.addEventListener('click',async()=>{
-   try{
-    if(!lastDashboardPng){
-     alert('Buat Screenshot HD terlebih dahulu, lalu tekan tombol WhatsApp.');
-     return;
+ if(!button||button.dataset.bound==='1')return;
+ button.dataset.bound='1';
+ button.addEventListener('click',async()=>{
+  const original=button.innerHTML,previousChartDprs=[];
+  button.disabled=true;button.innerHTML='<span>⏳</span><span> COPYING HD...</span>';
+  try{
+   if(typeof window.html2canvas!=='function')throw new Error('Library screenshot belum termuat. Muat ulang halaman dengan Ctrl + F5.');
+   if(!navigator.clipboard||typeof navigator.clipboard.write!=='function'||typeof ClipboardItem==='undefined')
+    throw new Error('Browser tidak mendukung salin gambar. Gunakan Chrome atau Edge terbaru melalui HTTPS.');
+   const target=document.querySelector('.view.active-view')||document.getElementById('dashboardView');
+   if(!target)throw new Error('Tampilan dashboard aktif tidak ditemukan.');
+   Object.values(charts).concat(Object.values(dnsCharts)).forEach(chart=>{
+    if(!chart||!chart.canvas)return;
+    previousChartDprs.push({chart,dpr:chart.options.devicePixelRatio});
+    chart.options.devicePixelRatio=3;chart.resize();
+   });
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   const canvas=await window.html2canvas(target,{
+    backgroundColor:'#030b16',scale:3,useCORS:true,allowTaint:false,logging:false,
+    scrollX:0,scrollY:0,
+    windowWidth:Math.max(document.documentElement.clientWidth,target.scrollWidth),
+    windowHeight:Math.max(target.scrollHeight,target.offsetHeight),
+    onclone:clonedDoc=>{
+     const area=clonedDoc.querySelector('.view.active-view')||clonedDoc.getElementById(target.id);
+     if(!area)return;
+     area.style.display='block';area.style.height='auto';area.style.minHeight='0';
+     area.style.maxHeight='none';area.style.overflow='visible';area.style.paddingBottom='28px';
+     clonedDoc.body.style.background='#030b16';clonedDoc.documentElement.style.height='auto';
     }
-    const file=new File([lastDashboardPng],lastDashboardPngName,{type:'image/png'});
-    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-     await navigator.share({files:[file],title:'SOC-SQM Dashboard HD',text:'Screenshot dashboard SOC-SQM kualitas HD.'});
-    }else{
-     downloadDashboardPng(lastDashboardPng,lastDashboardPngName);
-     const message=encodeURIComponent('Screenshot dashboard SOC-SQM kualitas HD sudah saya lampirkan.');
-     window.open('https://wa.me/?text='+message,'_blank','noopener');
-     alert('PNG HD sudah diunduh. Di WhatsApp, pilih kontak lalu lampirkan file PNG yang baru diunduh agar kualitas gambar tetap HD.');
-    }
-   }catch(error){
-    if(error?.name!=='AbortError'){
-     console.error('WhatsApp share failed:',error);
-     alert('Berbagi langsung tidak tersedia. PNG HD tetap dapat dikirim melalui file unduhan screenshot.');
-    }
-   }
-  });
- }
+   });
+   const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('PNG tidak berhasil dibuat.')),'image/png'));
+   await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+   button.innerHTML='<span>✓</span><span> COPIED HD</span>';
+   button.title='Screenshot PNG HD sudah disalin. Buka WhatsApp lalu tekan Ctrl + V.';
+   if(window.__socScreenshotReset)clearTimeout(window.__socScreenshotReset);
+   window.__socScreenshotReset=setTimeout(()=>{button.innerHTML=original;button.title='Salin screenshot dashboard HD ke clipboard';},2500);
+  }catch(error){
+   console.error('Dashboard screenshot copy failed:',error);
+   alert('Screenshot belum berhasil disalin. '+(error?.message||error)+' Pastikan izin clipboard diizinkan.');
+  }finally{
+   previousChartDprs.forEach(({chart,dpr})=>{
+    if(!chart||!chart.canvas)return;
+    if(dpr===undefined)delete chart.options.devicePixelRatio;else chart.options.devicePixelRatio=dpr;
+    chart.resize();
+   });
+   button.disabled=false;
+   if(button.innerHTML.includes('COPYING HD'))button.innerHTML=original;
+  }
+ });
 }
 
 function dnsParseDate(v){let s=String(v??'').trim();if(!s)return new Date(NaN);if(/^\d{4}-\d{2}-\d{2}$/.test(s))s+='T00:00:00';if(!s.includes('T')&&s.includes(' '))s=s.replace(' ','T');const hasZone=/(?:Z|[+-]\d{2}:?\d{2})$/i.test(s);const d=new Date(hasZone?s:s+'+07:00');return Number.isFinite(d.getTime())?d:new Date(NaN)}
