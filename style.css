@@ -1839,3 +1839,9 @@ tbody tr:hover{background:#0A3452}
 #dnsView .dns-meta-chip.dns-meta-sgw .dns-meta-value{display:flex;align-items:center;flex-wrap:wrap;gap:7px;min-width:0}
 #dnsView .dns-sgw-active-name{display:inline-flex;align-items:center;min-height:29px;padding:4px 10px;border:1px solid color-mix(in srgb,var(--sgw-color) 78%,white 22%);border-radius:6px;background:color-mix(in srgb,var(--sgw-color) 15%,#071c30);color:var(--sgw-color);font-size:clamp(14px,1.1vw,17px);font-weight:950;letter-spacing:.8px;line-height:1.15;text-shadow:0 0 9px color-mix(in srgb,var(--sgw-color) 62%,transparent);box-shadow:inset 0 0 12px color-mix(in srgb,var(--sgw-color) 12%,transparent),0 0 9px color-mix(in srgb,var(--sgw-color) 17%,transparent)}
 #dnsView .dns-sgw-all{font-size:14px;font-weight:900;color:#eaf8ff;letter-spacing:.5px}
+
+/* Slightly stronger emphasis for DATA UP TO and COMPARE status chips */
+.active-filter-chip-area{padding:10px 16px;border-color:rgba(75,238,255,.98);background:linear-gradient(120deg,rgba(0,194,255,.38),rgba(0,245,205,.24));box-shadow:0 0 0 1px rgba(0,220,255,.2),0 0 22px rgba(0,205,255,.28)}
+.active-filter-chip-area small{font-size:11px;color:#b9f8ff;letter-spacing:.9px}
+.active-filter-chip-area strong{font-size:17px;color:#fff;letter-spacing:.45px;text-shadow:0 0 15px rgba(0,230,255,.78),0 1px 2px rgba(0,0,0,.55)}
+@media(max-width:650px){.active-filter-chip-area{padding:9px 12px}.active-filter-chip-area strong{font-size:15px}}
