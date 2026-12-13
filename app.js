@@ -562,13 +562,14 @@ function bindDashboardScreenshot(){
    Object.values(charts).concat(Object.values(dnsCharts)).forEach(chart=>{
     if(!chart||!chart.canvas)return;
     previousChartDprs.push({chart,dpr:chart.options.devicePixelRatio});
-    chart.options.devicePixelRatio=1.5;chart.resize();
+    chart.options.devicePixelRatio=2;chart.resize();
    });
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    const captureWidth=Math.max(target.scrollWidth,target.clientWidth,1);
    const captureHeight=Math.max(target.scrollHeight,target.offsetHeight,1);
-   // Batasi dimensi dan total piksel agar hasil mudah ditempel ke WhatsApp.
-   const renderScale=Math.min(1.5,1800/captureWidth,12000/captureHeight,Math.sqrt(12000000/(captureWidth*captureHeight)));
+   // Resolusi HD: target lebar hingga 2560 px dan skala render 2x,
+   // dengan batas piksel untuk menjaga ukuran file tetap wajar saat ditempel ke WhatsApp.
+   const renderScale=Math.min(2,2560/captureWidth,16000/captureHeight,Math.sqrt(24000000/(captureWidth*captureHeight)));
    const canvas=await window.html2canvas(target,{
     backgroundColor:'#030b16',scale:Math.max(.5,renderScale),useCORS:true,allowTaint:false,logging:false,
     scrollX:0,scrollY:0,
@@ -625,7 +626,7 @@ function bindDashboardScreenshot(){
    // JPEG berkualitas tinggi jauh lebih kecil daripada PNG untuk screenshot dashboard.
    const jpegSupported=typeof ClipboardItem.supports!=='function'||ClipboardItem.supports('image/jpeg');
    const mime=jpegSupported?'image/jpeg':'image/png';
-   const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('Gambar screenshot tidak berhasil dibuat.')),mime,jpegSupported?.82:undefined));
+   const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('Gambar screenshot tidak berhasil dibuat.')),mime,jpegSupported?.92:undefined));
    await navigator.clipboard.write([new ClipboardItem({[mime]:blob})]);
    button.innerHTML='<span>✓</span><span> COPIED</span>';
    button.title='Screenshot terkompresi sudah disalin. Buka WhatsApp lalu tekan Ctrl + V.';
