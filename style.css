@@ -1846,3 +1846,95 @@ tbody tr:hover{background:#0A3452}
 .active-filter-chip-area strong{font-size:17px;color:#fff;letter-spacing:.45px;text-shadow:0 0 15px rgba(0,230,255,.78),0 1px 2px rgba(0,0,0,.55)}
 @media(max-width:650px){.active-filter-chip-area{padding:9px 12px}.active-filter-chip-area strong{font-size:15px}}
 
+
+
+/* KPI readability refinement: larger cards, clearer labels and values */
+.kpi-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+  margin-bottom:14px;
+}
+.kpi{
+  min-height:172px;
+  padding:17px 18px;
+  border-radius:10px;
+  border-color:#12618d;
+  background:linear-gradient(145deg,rgba(8,38,63,.98),rgba(3,19,34,.99));
+  box-shadow:inset 0 0 24px rgba(0,170,235,.07),0 5px 16px rgba(0,0,0,.16);
+}
+.kpi-status{
+  position:absolute;
+  top:13px;
+  right:14px;
+  z-index:1;
+  font-size:11px;
+  line-height:1;
+  font-weight:800;
+  letter-spacing:.7px;
+  padding:6px 9px;
+  border-radius:20px;
+}
+.kpi .icon{
+  float:left;
+  width:42px;
+  height:42px;
+  margin:0 12px 8px 0;
+  font-size:22px;
+}
+.kpi h3{
+  min-height:44px;
+  margin:1px 0 0;
+  color:#e8f6ff;
+  font-size:15px;
+  line-height:1.35;
+  font-weight:700;
+  letter-spacing:.1px;
+}
+.kpi .unit{display:none!important}
+.kpi .value{
+  clear:both;
+  padding-top:10px;
+  color:#f5fbff;
+  font-size:30px;
+  line-height:1.15;
+  font-weight:800;
+  letter-spacing:.2px;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 0 14px rgba(52,204,255,.12);
+}
+.kpi .delta{
+  margin-top:8px;
+  font-size:13px;
+  line-height:1.35;
+  font-weight:700;
+}
+.kpi .vs{
+  margin-top:6px;
+  color:#a9cce4;
+  font-size:12px;
+  line-height:1.4;
+}
+.kpi .kpi-note{
+  margin-top:7px;
+  color:#b7d0e3;
+  font-size:12px;
+  line-height:1.4;
+}
+.kpi.no-data{
+  border-color:#28516c;
+}
+.kpi.no-data .value{
+  color:#dceaf5;
+}
+.kpi.no-data .kpi-note{
+  color:#c0d4e4;
+}
+@media(max-width:1200px){
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  .kpi-grid{grid-template-columns:1fr;gap:10px}
+  .kpi{min-height:160px;padding:15px}
+  .kpi h3{font-size:14px;min-height:38px}
+  .kpi .value{font-size:28px}
+}
