@@ -637,11 +637,11 @@ function dnsChart(id,data,field,compareData=[],compareDays=1,compareSgw=''){
   const group=compareGroups[0],lookup=new Map();group.data.forEach((v,k)=>lookup.set(dnsOffset(k,dnsCompareWindow.start,daily),field==='fail'?v.sum:v.sum/v.count));
   datasets.push({label:group.label+' · COMPARE D-'+compareDays,data:currentKeys.map(k=>{const offset=dnsOffset(k,dnsCurrentWindow.start,daily);return lookup.has(offset)?lookup.get(offset):null;}),borderColor:'#FFCA58',backgroundColor:'rgba(255,190,65,.13)',borderWidth:3.2,borderDash:[9,5],pointRadius:0,pointHoverRadius:6,pointBackgroundColor:'#FFCA58',pointBorderColor:'#fff2cf',pointBorderWidth:1,tension:.3,fill:false,spanGaps:true,order:0});
  }
- const legendHost=el.parentElement.querySelector('.dns-custom-legend');if(legendHost)legendHost.remove();
+ const chartCard=el.closest('.chart-card');const legendHost=chartCard?.querySelector('.dns-custom-legend');if(legendHost)legendHost.remove();
  dnsCharts[id]=new Chart(el,{type:'line',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(3,18,34,.97)',titleColor:'#fff',bodyColor:'#eaf8ff',borderColor:'rgba(73,207,255,.85)',borderWidth:1,padding:12,displayColors:true,callbacks:{label:ctx=>' '+ctx.dataset.label+': '+dnsFormat(ctx.parsed.y,field==='fail'?0:2)}}},scales:{x:{ticks:{color:'#E3F4FF',font:{size:12,weight:'700'},maxTicksLimit:8},grid:{color:'rgba(82,157,198,.2)'}},y:{ticks:{color:'#E3F4FF',font:{size:12,weight:'700'},callback:v=>Number(v).toLocaleString('en-US',{maximumFractionDigits:2})},grid:{color:'rgba(82,157,198,.2)'}}}}});
  const legend=document.createElement('div');legend.className='dns-custom-legend';legend.setAttribute('aria-label','Legend current dan compare');
  datasets.forEach((ds,index)=>{const item=document.createElement('button');item.type='button';item.className='dns-legend-item '+(ds.label.includes('COMPARE')?'is-compare':'is-current');item.style.setProperty("--legend-color",ds.borderColor);item.innerHTML='<i></i><span>'+esc(ds.label)+'</span>';item.addEventListener('click',()=>{const visible=dnsCharts[id].isDatasetVisible(index);dnsCharts[id].setDatasetVisibility(index,!visible);item.classList.toggle('is-muted',visible);dnsCharts[id].update();});legend.appendChild(item);});
- el.parentElement.appendChild(legend);
+ if(chartCard)chartCard.appendChild(legend);
 }
 function renderDns(){
  const from=document.getElementById('dnsDateFrom'),to=document.getElementById('dnsDateTo'),select=document.getElementById('dnsSgwFilter'),compareToggle=document.getElementById('dnsCompare'),compareSelect=document.getElementById('dnsCompareDays'),compareSgwSelect=document.getElementById('dnsCompareSgw');
