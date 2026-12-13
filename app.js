@@ -611,17 +611,14 @@ function bindDashboardScreenshot(){
      // dan semua grafik pada dashboard/modul yang sedang dibuka. Detail tabel dan upload dikecualikan.
      const isDns=area.id==='dnsView';
      const keepSelectors=isDns?['.dns-filter-summary','#dnsKpis','.dns-chart-grid']:['#activeFilterSummary','#kpis','#charts'];
-     Array.from(area.children).forEach(el=>el.style.setProperty('display','none','important'));
-     keepSelectors.forEach(selector=>{
-      const el=area.querySelector(selector);
-      if(el)el.style.setProperty('display','block','important');
+     const keepElements=keepSelectors.map(selector=>area.querySelector(selector)).filter(Boolean);
+     // Sembunyikan hanya panel yang tidak diperlukan. Jangan sembunyikan parent dari
+     // ringkasan/KPI/grafik dan jangan mengubah display grid/flex bawaan halaman.
+     Array.from(area.children).forEach(el=>{
+      const containsKeptContent=keepElements.some(kept=>el===kept||el.contains(kept));
+      if(!containsKeptContent)el.style.setProperty('display','none','important');
      });
-     // Pastikan semua grafik pada modul aktif tetap terlihat; tabel DNS/raw data dan panel upload
-     // tetap tersembunyi karena bukan bagian dari daftar konten yang dipertahankan.
-     const chartGrid=area.querySelector(isDns?'.dns-chart-grid':'#charts');
-     if(chartGrid)chartGrid.querySelectorAll('.chart-card').forEach(card=>{
-      card.style.removeProperty('display');
-     });
+     // Pertahankan layout asli setiap komponen (grid, flex, ukuran kartu, dan spacing).
      clonedDoc.body.style.background='#030b16';clonedDoc.documentElement.style.height='auto';
     }
    });
