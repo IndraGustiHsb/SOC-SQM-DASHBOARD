@@ -603,8 +603,8 @@ function bindDashboardScreenshot(){
      if(!area)return;
      area.style.display='block';area.style.height='auto';area.style.minHeight='0';
      area.style.maxHeight='none';area.style.overflow='visible';area.style.paddingBottom='28px';
-     // Ambil hanya ringkasan FILTER AKTIF, KPI, dan grafik. Kontrol filter, header lain,
-     // tabel/raw data, panel upload, serta bagian dashboard lain tidak masuk screenshot.
+     // Screenshot berisi ringkasan filter beserta pilihan aktif, metadata, seluruh KPI,
+     // dan semua grafik pada dashboard/modul yang sedang dibuka. Detail tabel dan upload dikecualikan.
      const isDns=area.id==='dnsView';
      const keepSelectors=isDns?['.dns-filter-summary','#dnsKpis','.dns-chart-grid']:['#activeFilterSummary','#kpis','#charts'];
      Array.from(area.children).forEach(el=>el.style.setProperty('display','none','important'));
@@ -612,16 +612,12 @@ function bindDashboardScreenshot(){
       const el=area.querySelector(selector);
       if(el)el.style.setProperty('display','block','important');
      });
-     // Untuk dashboard Wilayah/SGW, pastikan hanya grafik Total Traffic yang menjadi area grafik.
-     if(!isDns){
-      const chartGrid=area.querySelector('#charts');
-      if(chartGrid){
-       chartGrid.querySelectorAll('.chart-card').forEach(card=>{
-        const canvas=card.querySelector('canvas');
-        if(canvas?.id!=='ch_traffic')card.style.setProperty('display','none','important');
-       });
-      }
-     }
+     // Pastikan semua grafik pada modul aktif tetap terlihat; tabel DNS/raw data dan panel upload
+     // tetap tersembunyi karena bukan bagian dari daftar konten yang dipertahankan.
+     const chartGrid=area.querySelector(isDns?'.dns-chart-grid':'#charts');
+     if(chartGrid)chartGrid.querySelectorAll('.chart-card').forEach(card=>{
+      card.style.removeProperty('display');
+     });
      clonedDoc.body.style.background='#030b16';clonedDoc.documentElement.style.height='auto';
     }
    });
