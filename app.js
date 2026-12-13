@@ -571,6 +571,34 @@ function bindDashboardScreenshot(){
     windowWidth:Math.max(document.documentElement.clientWidth,target.scrollWidth),
     windowHeight:Math.max(target.scrollHeight,target.offsetHeight),
     onclone:clonedDoc=>{
+     // html2canvas 1.4.1 belum mendukung CSS color-mix(); ganti hanya pada dokumen kloning screenshot.
+     const safeColorFallback={
+      color:'#e9f4ff','background-color':'transparent','border-color':'#0b3553',
+      'box-shadow':'none','text-shadow':'none',fill:'#00bfff',stroke:'#00bfff',filter:'none'
+     };
+     Array.from(clonedDoc.styleSheets).forEach(sheet=>{
+      let rules;try{rules=sheet.cssRules;}catch(_){return;}
+      const sanitizeRules=list=>Array.from(list||[]).forEach(rule=>{
+       if(rule.style){
+        Array.from(rule.style).forEach(property=>{
+         const value=rule.style.getPropertyValue(property);
+         if(/\bcolor\s*\(/i.test(value)||/color-mix\s*\(/i.test(value)){
+          const fallback=safeColorFallback[property]??'transparent';
+          rule.style.setProperty(property,fallback,rule.style.getPropertyPriority(property));
+         }
+        });
+       }
+       if(rule.cssRules)sanitizeRules(rule.cssRules);
+      });
+      sanitizeRules(rules);
+     });
+     clonedDoc.querySelectorAll('[style]').forEach(el=>{
+      Array.from(el.style).forEach(property=>{
+       const value=el.style.getPropertyValue(property);
+       if(/\bcolor\s*\(/i.test(value)||/color-mix\s*\(/i.test(value))
+        el.style.setProperty(property,safeColorFallback[property]??'transparent');
+      });
+     });
      const area=clonedDoc.querySelector('.view.active-view')||clonedDoc.getElementById(target.id);
      if(!area)return;
      area.style.display='block';area.style.height='auto';area.style.minHeight='0';
