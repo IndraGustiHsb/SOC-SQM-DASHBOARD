@@ -1832,3 +1832,10 @@ tbody tr:hover{background:#0A3452}
  #dnsView .dns-chart-grid .dns-custom-legend{justify-content:flex-start!important}
  #dnsView .dns-chart-grid .dns-legend-item{font-size:10px!important}
 }
+
+
+/* DNS active SGW emphasis: chip colors stay aligned with the traffic series palette */
+#dnsView .dns-meta-chip.dns-meta-sgw{align-items:flex-start;gap:8px;padding:7px 10px}
+#dnsView .dns-meta-chip.dns-meta-sgw .dns-meta-value{display:flex;align-items:center;flex-wrap:wrap;gap:7px;min-width:0}
+#dnsView .dns-sgw-active-name{display:inline-flex;align-items:center;min-height:29px;padding:4px 10px;border:1px solid color-mix(in srgb,var(--sgw-color) 78%,white 22%);border-radius:6px;background:color-mix(in srgb,var(--sgw-color) 15%,#071c30);color:var(--sgw-color);font-size:clamp(14px,1.1vw,17px);font-weight:950;letter-spacing:.8px;line-height:1.15;text-shadow:0 0 9px color-mix(in srgb,var(--sgw-color) 62%,transparent);box-shadow:inset 0 0 12px color-mix(in srgb,var(--sgw-color) 12%,transparent),0 0 9px color-mix(in srgb,var(--sgw-color) 17%,transparent)}
+#dnsView .dns-sgw-all{font-size:14px;font-weight:900;color:#eaf8ff;letter-spacing:.5px}
