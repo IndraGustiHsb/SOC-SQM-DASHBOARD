@@ -575,6 +575,10 @@ function bindDashboardScreenshot(){
      if(!area)return;
      area.style.display='block';area.style.height='auto';area.style.minHeight='0';
      area.style.maxHeight='none';area.style.overflow='visible';area.style.paddingBottom='28px';
+     // Screenshot hanya berisi filter aktif dan ringkasan KPI/grafik; jangan sertakan tabel raw data atau panel upload.
+     area.querySelectorAll('.table-panel,.dns-upload,.data-toolbar,.data-page > .table-head,.data-page > .table-wrap').forEach(el=>{
+      el.style.setProperty('display','none','important');
+     });
      clonedDoc.body.style.background='#030b16';clonedDoc.documentElement.style.height='auto';
     }
    });
