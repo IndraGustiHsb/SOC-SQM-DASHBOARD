@@ -1624,3 +1624,99 @@ tbody tr:hover{background:#0A3452}
  #dnsView .dns-filters .dns-multiselect{grid-column:auto}
  #dnsView .dns-chart-canvas{height:250px;min-height:230px}
 }
+
+
+/* DNS layout aligned with the Wilayah / SGW dashboard reference */
+#dnsView{padding:12px 12px 28px;max-width:none;width:100%}
+#dnsView .dns-heading{display:none}
+#dnsView .dns-filters{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(150px,1fr)) auto;
+ align-items:end;gap:10px 12px;
+ padding:14px 16px;margin:0 0 8px;border-radius:12px;
+ background:linear-gradient(135deg,rgba(7,31,52,.98),rgba(5,22,39,.98));
+}
+#dnsView .dns-filters label{font-size:12px;font-weight:800;letter-spacing:.25px;color:#e5f5ff;gap:6px}
+#dnsView .dns-filters input,#dnsView .dns-filters select{
+ min-height:40px;height:40px;padding:8px 11px;border-radius:7px;
+ background:#071b30;border:1px solid #286b91;color:#f3fbff;font-size:13px
+}
+#dnsView .dns-filters .dns-multiselect select{
+ height:40px!important;min-height:40px!important;padding:7px 10px!important;
+ line-height:1.25;font-size:13px
+}
+#dnsView .dns-filters .dns-compare-toggle{
+ min-height:40px;height:40px;justify-content:center;align-self:end;
+ border:0;background:transparent;padding:0 8px;white-space:nowrap
+}
+#dnsView #dnsCompareDaysGroup{grid-column:1;grid-row:2;min-width:0}
+#dnsView #dnsCompareDaysGroup select{height:40px}
+#dnsView #dnsReset{grid-column:2;grid-row:2;align-self:end;min-height:40px;height:40px}
+#dnsView .dns-filter-summary{
+ display:flex;align-items:center;flex-wrap:wrap;gap:10px;
+ padding:10px 14px;margin:0 0 12px;min-height:54px;
+ border-radius:11px;background:linear-gradient(135deg,rgba(7,31,52,.98),rgba(5,22,39,.98))
+}
+#dnsView .dns-filter-summary-title{margin:0;gap:9px;white-space:nowrap}
+#dnsView .dns-filter-summary-title:before{
+ content:"";width:7px;height:7px;border-radius:50%;background:#28e7ff;
+ box-shadow:0 0 10px #28e7ff
+}
+#dnsView .dns-filter-summary-title strong{font-size:11px;color:#d9f5ff;letter-spacing:.6px}
+#dnsView .dns-filter-summary-title span{font-size:11px;color:#8faec2;font-weight:600}
+#dnsView .dns-meta-chips{display:flex;flex:1 1 650px;flex-wrap:wrap;gap:7px}
+#dnsView .dns-meta-chip{
+ display:flex;flex-direction:row;align-items:center;gap:7px;
+ padding:7px 10px;border-radius:7px;background:rgba(5,28,48,.9);
+ border:1px solid rgba(48,145,190,.38);min-height:32px
+}
+#dnsView .dns-meta-chip small{font-size:9px;letter-spacing:.55px;white-space:nowrap;color:#79cde9}
+#dnsView .dns-meta-chip strong{font-size:11px;line-height:1.2;white-space:normal}
+#dnsView .dns-kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px}
+#dnsView .dns-kpi{
+ min-height:112px;padding:15px 17px;border-radius:11px;
+ background:linear-gradient(145deg,#102b46,#07182b);
+ box-shadow:0 7px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(220,245,255,.06)
+}
+#dnsView .dns-kpi span{font-size:10px;letter-spacing:.85px;color:#d7edfa}
+#dnsView .dns-kpi strong{font-size:clamp(25px,2vw,33px);margin:9px 0 5px;line-height:1.1}
+#dnsView .dns-kpi small{font-size:10px;color:#c0d9eb}
+#dnsView .dns-chart-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}
+#dnsView .dns-chart-grid .chart-card{
+ min-height:385px;height:385px;padding:14px 14px 10px;border-radius:11px;
+ background:linear-gradient(160deg,rgba(8,31,51,.98),rgba(5,22,38,.98));
+ border-color:rgba(61,164,211,.62)
+}
+#dnsView .dns-chart-grid .chart-head{min-height:48px;gap:4px}
+#dnsView .dns-chart-grid .chart-head h3{font-size:13px;letter-spacing:.35px}
+#dnsView .dns-chart-grid .dns-chart-sub{font-size:10px;color:#b6d2e3}
+#dnsView .dns-chart-canvas{height:310px;min-height:0;max-height:none;padding:4px 2px 0}
+#dnsView .dns-chart-grid .chart-card .chart-head+.dns-chart-canvas{margin-top:0}
+#dnsView .dns-chart-canvas canvas{width:100%!important;height:100%!important}
+#dnsView .table-panel{margin-top:12px}
+@media(max-width:1100px){
+ #dnsView .dns-chart-grid{grid-template-columns:1fr}
+ #dnsView .dns-chart-grid .chart-card{height:370px;min-height:370px}
+ #dnsView .dns-chart-canvas{height:295px}
+}
+@media(max-width:760px){
+ #dnsView{padding:8px}
+ #dnsView .dns-filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px}
+ #dnsView .dns-filters .dns-multiselect{grid-column:1/-1}
+ #dnsView #dnsCompareDaysGroup{grid-column:1;grid-row:auto}
+ #dnsView #dnsReset{grid-column:2;grid-row:auto}
+ #dnsView .dns-filter-summary{align-items:flex-start;flex-direction:column}
+ #dnsView .dns-meta-chips{flex:1 1 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ #dnsView .dns-meta-chip{align-items:flex-start;flex-direction:column;gap:3px}
+ #dnsView .dns-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #dnsView .dns-kpi{min-height:104px;padding:13px}
+ #dnsView .dns-kpi strong{font-size:clamp(21px,5vw,28px)}
+ #dnsView .dns-chart-grid .chart-card{height:340px;min-height:340px;padding:12px}
+ #dnsView .dns-chart-canvas{height:270px}
+}
+@media(max-width:440px){
+ #dnsView .dns-filters{grid-template-columns:1fr}
+ #dnsView .dns-filters .dns-multiselect{grid-column:auto}
+ #dnsView #dnsCompareDaysGroup,#dnsView #dnsReset{grid-column:auto;grid-row:auto}
+ #dnsView .dns-meta-chips{grid-template-columns:1fr}
+}
