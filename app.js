@@ -290,12 +290,14 @@ function renderMap(){
 function saveModuleFilters(){moduleFilterState[dataMode]={dateFrom:dateFrom.value,dateTo:dateTo.value,period:period.value,circle:circle.value,region:region.value,branch:branch.value,kabupaten:kabupaten.value,sgwFilter:sgwFilter.value,compare:compare.checked,compareDays:compareDays.value};}
 function restoreModuleFilters(mode){const s=moduleFilterState[mode];if(!s)return;dateFrom.value=s.dateFrom;dateTo.value=s.dateTo;period.value=s.period;circle.value=s.circle;region.value=s.region;branch.value=s.branch;kabupaten.value=s.kabupaten;sgwFilter.value=s.sgwFilter;compare.checked=s.compare;compareDays.value=s.compareDays;document.getElementById('compareDateGroup').hidden=!s.compare;refreshDependent();update();}
 function initNav(){
- document.querySelectorAll('.nav-btn').forEach(button=>button.addEventListener('click',()=>{
+ document.querySelectorAll('.nav-btn').forEach(button=>button.addEventListener('click',async()=>{
   const view=button.dataset.view;
   if(view==='dashboard'||view==='sgw')saveModuleFilters();
   document.querySelectorAll('.nav-btn').forEach(item=>item.classList.toggle('active',item===button));
   if(view==='sgw'){
    document.querySelectorAll('.view').forEach(panel=>panel.classList.toggle('active-view',panel.id==='dashboardView'));
+   const kpis=document.getElementById('kpis');if(!datasets.sgw?.length)kpis.innerHTML='<div class="panel">Memuat data SGW dari Supabase...</div>';
+   try{await ensureSgwLoaded();}catch(error){kpis.innerHTML='<div class="panel">Gagal memuat SGW: '+esc(error.message)+'</div>';return;}
    document.getElementById('dataSource').value='sgw';activateDataSource('sgw');restoreModuleFilters('sgw');
    const h=document.querySelector('.topbar h1');if(h)h.textContent='SOC - SQM · SGW MONITORING';
    setTimeout(()=>Object.values(charts).forEach(chart=>chart?.resize()),50);return;
@@ -308,7 +310,12 @@ function initNav(){
   }
   document.querySelectorAll('.view').forEach(panel=>panel.classList.toggle('active-view',panel.id===`${view}View`));
   if(view==='map'&&rows.length)renderMap();
-  if(view==='dns'){const h=document.querySelector('.topbar h1');if(h)h.textContent='SOC - SQM · DNS MONITORING';setTimeout(()=>Object.values(dnsCharts).forEach(chart=>chart?.resize()),50);}
+  if(view==='dns'){
+   const h=document.querySelector('.topbar h1');if(h)h.textContent='SOC - SQM · DNS MONITORING';
+   if(!dnsDashboardInitialized)document.getElementById('dnsKpis').innerHTML='<div class="panel">Memuat data DNS dari Supabase...</div>';
+   try{await ensureDnsLoaded();}catch(error){document.getElementById('dnsKpis').innerHTML='<div class="panel">Gagal memuat DNS: '+esc(error.message)+'</div>';return;}
+   setTimeout(()=>Object.values(dnsCharts).forEach(chart=>chart?.resize()),50);
+  }
  }));
 }
 function loadLegacyCsvFiles(){
@@ -355,10 +362,11 @@ function fromDatabaseRow(row,mode){
 }
 async function readSupabaseRows(mode){
  const table=mode==='wilayah'?'raw_data_wilayah':'raw_data_sgw',client=supabaseClient(),all=[];
+ const columns=['id','fifteen_minutes',...(mode==='wilayah'?['region','branch','kabupaten','circle']:['sgw']),...Object.values(DB_FIELDS[mode])].join(',');
  let lastId=null,pageSize=1000;
- // Keyset pagination uses the indexed primary key instead of increasingly expensive OFFSET scans.
+ // Fetch only fields used by the dashboard; keep indexed keyset pagination.
  while(true){
-  let query=client.from(table).select('*').order('id',{ascending:true}).limit(pageSize);
+  let query=client.from(table).select(columns).order('id',{ascending:true}).limit(pageSize);
   if(lastId!==null)query=query.gt('id',lastId);
   const {data,error}=await query;
   if(error)throw error;
@@ -397,9 +405,20 @@ async function writeSupabaseRows(mode,fileName,data){
  }
 }
 async function loadCsvFiles(){
- const [wilayahRows,sgwRows]=await Promise.all([readSupabaseRows('wilayah'),readSupabaseRows('sgw')]);
- // Supabase is the sole source of truth. Empty tables stay empty; do not silently re-import legacy CSVs.
- return {wilayah:{data:wilayahRows,warnings:[],loadedFiles:wilayahRows.length?['Supabase Database']:[]},sgw:{data:sgwRows,warnings:[],loadedFiles:sgwRows.length?['Supabase Database']:[]}};
+ // The landing dashboard needs only Wilayah. SGW and DNS are fetched on first visit to their modules.
+ const wilayahRows=await readSupabaseRows('wilayah');
+ return {wilayah:{data:wilayahRows,warnings:[],loadedFiles:wilayahRows.length?['Supabase Database']:[]},sgw:{data:[],warnings:[],loadedFiles:[]}};
+}
+let sgwLoadPromise=null,dnsLoadPromise=null,dnsDashboardInitialized=false;
+async function ensureSgwLoaded(){
+ if(datasets.sgw?.length)return datasets.sgw;
+ if(!sgwLoadPromise)sgwLoadPromise=readSupabaseRows('sgw').then(data=>{datasets.sgw=data;datasetInfo.sgw={warnings:[],loadedFiles:data.length?['Supabase Database']:[]};return data;}).catch(error=>{sgwLoadPromise=null;throw error;});
+ return sgwLoadPromise;
+}
+async function ensureDnsLoaded(){
+ if(dnsLoadPromise)return dnsLoadPromise;
+ dnsLoadPromise=readDnsRows().then(data=>{dnsRows=data;if(!dnsDashboardInitialized){initDnsDashboard();dnsDashboardInitialized=true;}return data;}).catch(error=>{dnsLoadPromise=null;throw error;});
+ return dnsLoadPromise;
 }
 
 function activateDataSource(mode){
@@ -670,7 +689,7 @@ function bindDashboardScreenshot(){
 
 function dnsParseDate(v){let s=String(v??'').trim();if(!s)return new Date(NaN);if(/^\d{4}-\d{2}-\d{2}$/.test(s))s+='T00:00:00';if(!s.includes('T')&&s.includes(' '))s=s.replace(' ','T');const hasZone=/(?:Z|[+-]\d{2}:?\d{2})$/i.test(s);const d=new Date(hasZone?s:s+'+07:00');return Number.isFinite(d.getTime())?d:new Date(NaN)}
 function dnsFromDb(r){return {id:r.id,Time:r.event_time,dt:new Date(r.event_time),SGW:r.sgw,'DNS Query Delay(ms)':r.dns_query_delay_ms,'DNS Query Fail Times(times)':r.dns_query_fail_times,'DNS Query Success Rate(%)':r.dns_query_success_rate};}
-async function readDnsRows(){const c=supabaseClient(),all=[];let last=null;while(true){let q=c.from('raw_data_dns').select('*').order('id',{ascending:true}).limit(1000);if(last!==null)q=q.gt('id',last);const {data,error}=await q;if(error)throw error;if(!data?.length)break;all.push(...data);last=data[data.length-1].id;if(data.length<1000)break;}return all.map(dnsFromDb).filter(r=>Number.isFinite(r.dt.getTime())).sort((a,b)=>a.dt-b.dt);}
+async function readDnsRows(){const c=supabaseClient(),all=[];let last=null;while(true){let q=c.from('raw_data_dns').select('id,event_time,sgw,dns_query_delay_ms,dns_query_fail_times,dns_query_success_rate').order('id',{ascending:true}).limit(1000);if(last!==null)q=q.gt('id',last);const {data,error}=await q;if(error)throw error;if(!data?.length)break;all.push(...data);last=data[data.length-1].id;if(data.length<1000)break;}return all.map(dnsFromDb).filter(r=>Number.isFinite(r.dt.getTime())).sort((a,b)=>a.dt-b.dt);}
 function dnsNumericOrNull(v){if(v===null||v===undefined||String(v).trim()===''||String(v).trim()==='--')return null;const n=Number(v);return Number.isFinite(n)?n:null;}
 function dnsFormat(v,d=2){const n=dnsNumericOrNull(v);return n===null?'—':n.toLocaleString('en-US',{maximumFractionDigits:d});}
 function dnsSelected(){return [...document.getElementById('dnsSgwFilter').selectedOptions].map(o=>o.value);}
@@ -739,7 +758,7 @@ function initDnsDashboard(){const min=dnsRows[0]?.dt,max=dnsRows.at(-1)?.dt;cons
 
 bindDashboardScreenshot();
 initNav();
-loadCsvFiles().then(async payload=>{try{payload.dns=await readDnsRows();}catch(e){console.error('DNS load failed:',e);payload.dns=[];}initializeDashboard(payload);initDnsDashboard();}).catch(error=>{console.error('CSV ERROR:',error);const notice=document.getElementById('csvLoadNotice');if(notice){notice.hidden=false;notice.classList.add('is-warning');notice.textContent=`Data CSV belum berhasil dimuat: ${error.message}`;}document.getElementById('regionDateCaption').textContent='Network Map dapat dibuka, tetapi data belum tersedia.';});
+loadCsvFiles().then(payload=>{initializeDashboard(payload);}).catch(error=>{console.error('CSV ERROR:',error);const notice=document.getElementById('csvLoadNotice');if(notice){notice.hidden=false;notice.classList.add('is-warning');notice.textContent=`Data CSV belum berhasil dimuat: ${error.message}`;}document.getElementById('regionDateCaption').textContent='Network Map dapat dibuka, tetapi data belum tersedia.';});
 
 
 
