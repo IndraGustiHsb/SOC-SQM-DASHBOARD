@@ -1935,3 +1935,11 @@ tbody tr:hover{background:#0A3452}
   .kpi-grid .kpi-secondary .icon{width:30px;height:30px;font-size:17px;opacity:1}
   .kpi-grid .kpi-secondary .delta,.kpi-grid .kpi-secondary .vs{font-size:inherit}
 }
+
+
+/* Match DNS DATA UP TO typography with the prominent SGW active-value label. */
+#dnsView .dns-meta-chip.dns-meta-up-to{align-items:center;gap:9px;padding:7px 11px;border-color:rgba(75,238,255,.82);background:linear-gradient(120deg,rgba(0,111,151,.42),rgba(0,75,91,.32));box-shadow:0 0 0 1px rgba(0,220,255,.14),0 0 16px rgba(0,205,255,.18)}
+#dnsView .dns-meta-chip.dns-meta-up-to small{font-size:11px;font-weight:900;letter-spacing:.7px;color:#b9f8ff}
+#dnsView .dns-meta-chip.dns-meta-up-to .dns-meta-value{display:flex;align-items:center;min-width:0}
+#dnsView .dns-meta-chip.dns-meta-up-to strong{font-size:clamp(15px,1.1vw,17px);font-weight:950;line-height:1.2;letter-spacing:.35px;color:#fff;text-shadow:0 0 12px rgba(0,230,255,.65),0 1px 2px rgba(0,0,0,.55)}
+@media(max-width:760px){#dnsView .dns-meta-chip.dns-meta-up-to{align-items:flex-start}}
