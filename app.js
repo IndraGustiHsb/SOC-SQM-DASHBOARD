@@ -1,5 +1,6 @@
 let rows=[], datasets={wilayah:[],sgw:[]}, dataMode='wilayah', charts={}, activeMap='region';
 let dnsRows=[],dnsCharts={},pendingDnsUpload=null,moduleFilterState={};
+const initializedModules={wilayah:false,sgw:false};
 let sourceInitialized=false, pendingUpload=null;
 let datasetInfo={wilayah:null,sgw:null};
 let activeCurrentWindow=null, activeCompareWindow=null;
@@ -298,7 +299,7 @@ function initNav(){
    document.querySelectorAll('.view').forEach(panel=>panel.classList.toggle('active-view',panel.id==='dashboardView'));
    const kpis=document.getElementById('kpis');if(!datasets.sgw?.length)kpis.innerHTML='<div class="panel">Memuat data SGW dari Supabase...</div>';
    try{await ensureSgwLoaded();}catch(error){kpis.innerHTML='<div class="panel">Gagal memuat SGW: '+esc(error.message)+'</div>';return;}
-   document.getElementById('dataSource').value='sgw';activateDataSource('sgw');restoreModuleFilters('sgw');
+   document.getElementById('dataSource').value='sgw';activateDataSource('sgw');if(initializedModules.sgw)restoreModuleFilters('sgw');initializedModules.sgw=true;
    const h=document.querySelector('.topbar h1');if(h)h.textContent='SOC - SQM · SGW MONITORING';
    setTimeout(()=>Object.values(charts).forEach(chart=>chart?.resize()),50);return;
   }
@@ -566,7 +567,7 @@ function initializeDashboard(payload){
   dataSearch.oninput=()=>{const q=dataSearch.value.trim().toLowerCase();const found=rows.filter(r=>Object.values(r).some(v=>String(v??'').toLowerCase().includes(q)));renderTable(found,'dataBody','dataHead',1000)};
   sourceInitialized=true;
  }
- const first=datasets.wilayah.length?'wilayah':datasets.sgw.length?'sgw':'wilayah';document.getElementById('dataSource').value=first;activateDataSource(first);
+ const first=datasets.wilayah.length?'wilayah':datasets.sgw.length?'sgw':'wilayah';document.getElementById('dataSource').value=first;activateDataSource(first);initializedModules[first]=true;
  const clock=document.querySelector('.clock');if(clock){clock.textContent=new Date().toLocaleTimeString('en-GB',{hour12:false});setInterval(()=>{clock.textContent=new Date().toLocaleTimeString('en-GB',{hour12:false})},1000);}
 }
 function bindDashboardScreenshot(){
