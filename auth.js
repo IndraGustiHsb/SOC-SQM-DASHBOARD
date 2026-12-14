@@ -77,7 +77,7 @@
         });
       }
       const deleteScript = document.createElement('script');
-      deleteScript.src = 'raw-data-delete.js?v=20261207-date-delete';
+      deleteScript.src = 'raw-data-delete.js?v=20261214-dns-delete';
       document.body.appendChild(deleteScript);
     };
     script.onerror = () => {
