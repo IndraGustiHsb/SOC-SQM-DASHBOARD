@@ -1948,3 +1948,35 @@ tbody tr:hover{background:#0A3452}
 #dnsView .dns-chart-grid .dns-legend-item.is-compare{--legend-color:var(--dns-compare-color)!important}
 #dnsView .dns-chart-grid .dns-legend-item.is-compare i{border-top-color:var(--dns-compare-color)!important;border-top-style:dashed!important;filter:drop-shadow(0 0 6px var(--dns-compare-color))!important}
 #dnsView .dns-chart-grid .dns-legend-item.is-compare span{color:var(--dns-compare-color)!important}
+
+
+/* Mobile: preserve the desktop dashboard canvas and allow horizontal scrolling. */
+@media(max-width:800px){
+  html,body{min-width:0;width:100%;overflow-x:auto}
+  .app-shell{display:flex;width:1200px;min-width:1200px;min-height:100vh}
+  .sidebar{position:absolute;inset:0 auto auto 0;width:64px;min-height:100vh}
+  .main{width:1136px;min-width:1136px;margin-left:64px;padding-left:14px;padding-right:14px}
+  .topbar{min-width:0}
+  .filters{grid-template-columns:repeat(10,minmax(0,1fr))}
+  .kpi-grid{grid-template-columns:repeat(9,minmax(0,1fr));gap:7px}
+  .kpi-grid .kpi-secondary{grid-column:auto;min-height:122px;padding:11px 9px}
+  .kpi-grid .kpi-secondary h3{font-size:11px}
+  .kpi-grid .kpi-secondary .value{font-size:23px}
+  .kpi-grid .kpi-secondary .icon{width:30px;height:30px;font-size:17px}
+  .chart-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .map-layout{grid-template-columns:295px minmax(0,1fr)}
+  .topology{display:block}
+  .region-overview{grid-template-columns:minmax(0,1.8fr) minmax(300px,.8fr)}
+  .region-section-title,.compare-title>div:first-child{align-items:flex-end;flex-direction:row}
+  #dnsView .dns-chart-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #dnsView .dns-compare-controls{grid-template-columns:minmax(190px,260px) minmax(150px,190px)}
+  #dnsView .dns-filter-summary{align-items:center;flex-direction:row}
+  #dnsView .dns-meta-chips{flex:1 1 700px;width:auto}
+  #dnsView .dns-meta-chip{max-width:none;flex-wrap:nowrap}
+  #dnsView .dns-custom-legend{justify-content:center!important}
+  #dnsView .dns-chart-grid .dns-legend-item{font-size:11px!important}
+  .region-traffic-card,.region-comparison{padding:16px 18px}
+  .region-map-canvas{min-height:360px}
+  .region-map-svg{min-height:260px}
+  .region-chart-wrap{height:230px}
+}
