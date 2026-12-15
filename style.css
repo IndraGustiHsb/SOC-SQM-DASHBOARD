@@ -1980,3 +1980,29 @@ tbody tr:hover{background:#0A3452}
   .region-map-svg{min-height:260px}
   .region-chart-wrap{height:230px}
 }
+
+
+/* FINAL MOBILE OVERRIDE: prevent later responsive KPI rules from restoring 3/2 columns. */
+@media(max-width:800px){
+  .kpi-grid{
+    display:grid!important;
+    grid-template-columns:repeat(9,minmax(0,1fr))!important;
+    grid-auto-flow:row!important;
+    gap:7px!important;
+    width:100%!important;
+    min-width:0!important;
+  }
+  .kpi-grid>.kpi,
+  .kpi-grid>.kpi.kpi-secondary{
+    grid-column:auto!important;
+    width:auto!important;
+    min-width:0!important;
+    min-height:122px!important;
+    padding:10px 7px!important;
+    opacity:1!important;
+  }
+  .kpi-grid>.kpi h3{font-size:10px!important;line-height:1.2!important;min-height:32px!important}
+  .kpi-grid>.kpi .value{font-size:clamp(12px,1.8vw,21px)!important;overflow-wrap:anywhere}
+  .kpi-grid>.kpi .icon{width:25px!important;height:25px!important;font-size:14px!important}
+  .kpi-grid>.kpi .delta,.kpi-grid>.kpi .vs{font-size:8px!important}
+}
