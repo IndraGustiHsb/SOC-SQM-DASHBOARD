@@ -2006,3 +2006,51 @@ tbody tr:hover{background:#0A3452}
   .kpi-grid>.kpi .icon{width:25px!important;height:25px!important;font-size:14px!important}
   .kpi-grid>.kpi .delta,.kpi-grid>.kpi .vs{font-size:8px!important}
 }
+
+ 
+/* FIX: desktop-browser mode on phones uses a wide dashboard canvas, not responsive card wrapping. */
+@media (max-width:1100px){
+  html,body{width:100%;min-width:0;overflow-x:auto!important}
+  #appShell.app-shell{
+    display:flex!important;
+    flex-flow:row nowrap!important;
+    align-items:stretch;
+    width:1200px!important;
+    min-width:1200px!important;
+    max-width:none!important;
+  }
+  #appShell>.sidebar{
+    position:fixed!important;
+    left:0!important;
+    width:64px!important;
+    flex:0 0 64px!important;
+  }
+  #appShell>.main{
+    flex:0 0 1136px!important;
+    width:1136px!important;
+    min-width:1136px!important;
+    max-width:none!important;
+    margin-left:64px!important;
+  }
+  #dashboardView .kpi-grid{
+    display:grid!important;
+    grid-template-columns:repeat(9,minmax(0,1fr))!important;
+    grid-auto-flow:row!important;
+    width:100%!important;
+    min-width:0!important;
+    gap:7px!important;
+  }
+  #dashboardView .kpi-grid>.kpi,
+  #dashboardView .kpi-grid>.kpi.kpi-secondary{
+    grid-column:auto!important;
+    width:auto!important;
+    min-width:0!important;
+    min-height:122px!important;
+    padding:10px 7px!important;
+    opacity:1!important;
+  }
+  #dashboardView .kpi-grid>.kpi h3{font-size:10px!important;line-height:1.2!important;min-height:32px!important}
+  #dashboardView .kpi-grid>.kpi .value{font-size:clamp(12px,1.8vw,21px)!important;overflow-wrap:anywhere}
+  #dashboardView .kpi-grid>.kpi .icon{width:25px!important;height:25px!important;font-size:14px!important}
+  #dashboardView .chart-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
