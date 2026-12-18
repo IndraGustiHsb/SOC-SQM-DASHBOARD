@@ -14,77 +14,44 @@
   <section id="loginScreen" class="login-screen" aria-labelledby="loginTitle">
     <canvas id="net" aria-hidden="true"></canvas>
     <div class="login-grid" aria-hidden="true"></div>
-    <div class="login-scan" aria-hidden="true"></div>
-    <main class="login-layout">
-      <section class="login-hero">
-        <div class="guardian-brand"><span class="guardian-status"></span><span>SOC · SQM DASHBOARD</span></div>
-        <div class="guardian-stage" aria-hidden="true">
-          <div class="guardian-orbit orbit-one"></div><div class="guardian-orbit orbit-two"></div>
-          <div class="guardian-crosshair"></div>
-          <svg class="guardian-robot" viewBox="0 0 400 400" role="presentation">
-            <defs>
-              <linearGradient id="guardianArmor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dffcff"/><stop offset=".35" stop-color="#4c9bc8"/><stop offset="1" stop-color="#10244d"/></linearGradient>
-              <linearGradient id="guardianChest" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00f5ff"/><stop offset=".5" stop-color="#438cff"/><stop offset="1" stop-color="#bd62ff"/></linearGradient>
-              <radialGradient id="guardianEye"><stop stop-color="#fff"/><stop offset=".35" stop-color="#9fffff"/><stop offset="1" stop-color="#00aaff"/></radialGradient>
-              <filter id="guardianGlow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-            </defs>
-            <circle class="guardian-ring ring-a" cx="200" cy="200" r="184" fill="none" stroke="#22e6ff" stroke-opacity=".65" stroke-dasharray="4 13" stroke-width="2"/>
-            <circle class="guardian-ring ring-b" cx="200" cy="200" r="163" fill="none" stroke="#a855f7" stroke-opacity=".65" stroke-dasharray="55 18 8 18" stroke-width="2"/>
-            <ellipse cx="200" cy="345" rx="94" ry="15" fill="#22e6ff" opacity=".16" filter="url(#guardianGlow)"/>
-            <path d="M200 66V35" stroke="#22e6ff" stroke-width="4"/><circle cx="200" cy="28" r="8" fill="#22ff9c" filter="url(#guardianGlow)"/>
-            <g class="guardian-head">
-              <path d="M116 77L145 54H255L284 77L294 157L265 190H135L106 157Z" fill="url(#guardianArmor)" stroke="#8ffaff" stroke-width="4"/>
-              <path d="M132 94L151 78H249L268 94L270 145L249 168H151L130 145Z" fill="#041328" stroke="#3b82f6" stroke-width="3"/>
-              <path d="M148 116L176 103H224L252 116L238 143H162Z" fill="#020b1a" stroke="#22e6ff" stroke-width="2"/>
-              <g class="guardian-eyes" filter="url(#guardianGlow)"><ellipse cx="169" cy="126" rx="17" ry="10" fill="url(#guardianEye)"/><ellipse cx="231" cy="126" rx="17" ry="10" fill="url(#guardianEye)"/></g>
-              <path d="M174 154Q200 169 226 154" fill="none" stroke="#22ff9c" stroke-width="4" stroke-linecap="round"/>
-              <path d="M107 100L78 119V164L111 178M293 100L322 119V164L289 178" fill="none" stroke="#5edfff" stroke-width="13" stroke-linejoin="round"/>
-              <path d="M88 127L65 146V174L96 190M312 127L335 146V174L304 190" fill="none" stroke="#b5faff" stroke-width="5"/>
-            </g>
-            <path d="M166 186V205H234V186" fill="#1a4b7d" stroke="#77edff" stroke-width="4"/>
-            <g class="guardian-body">
-              <path d="M112 203L145 188H255L288 203L306 300L272 331H128L94 300Z" fill="url(#guardianArmor)" stroke="#b7faff" stroke-width="4"/>
-              <path d="M131 218L153 207H247L269 218L279 291L254 313H146L121 291Z" fill="#071a36" stroke="#27dfff" stroke-width="3"/>
-              <path d="M200 222L245 250V287L200 310L155 287V250Z" fill="#0b2b54" stroke="url(#guardianChest)" stroke-width="5" filter="url(#guardianGlow)"/>
-              <circle cx="200" cy="267" r="25" fill="#04152d" stroke="#9cffff" stroke-width="3"/>
-              <circle cx="200" cy="267" r="9" fill="#fff" filter="url(#guardianGlow)"/>
-              <path d="M200 238V296M171 267H229M180 247L220 287M220 247L180 287" stroke="#55f5ff" stroke-width="2"/>
-              <path d="M130 232L105 252L116 279L140 273M270 232L295 252L284 279L260 273" fill="none" stroke="#77eaff" stroke-width="9"/>
-              <path d="M141 318L132 354L161 369L188 354L185 320M259 318L268 354L239 369L212 354L215 320" fill="url(#guardianArmor)" stroke="#9df7ff" stroke-width="4"/>
-              <path d="M137 360L115 378H174L185 365M263 360L285 378H226L215 365" fill="#204f83" stroke="#9df7ff" stroke-width="4"/>
-            </g>
-            <g class="guardian-sparks" fill="#22e6ff" filter="url(#guardianGlow)"><circle cx="54" cy="90" r="5"/><circle cx="344" cy="118" r="5"/><circle cx="70" cy="265" r="4"/><circle cx="326" cy="286" r="4"/></g>
-            <path class="guardian-data" d="M35 210H92M308 210H365M200 5V48" stroke="#22e6ff" stroke-width="2" stroke-dasharray="5 7" fill="none"/>
-          </svg>
-          <div class="guardian-scanline"></div>
-          <div class="guardian-hud hud-left">AI CORE <b>ONLINE</b></div>
-          <div class="guardian-hud hud-right">NETWORK<br>INTELLIGENCE</div>
-        </div>
-        <h1>AI Network Guardian</h1>
-        <p class="guardian-subtitle">Pemantauan kualitas layanan jaringan secara real-time, dijaga oleh asisten AI yang tak pernah tidur.</p>
-        <div class="guardian-stats">
-          <div class="guardian-stat"><span>LATENCY</span><b id="loginLatency">12 ms</b></div>
-          <div class="guardian-stat"><span>THROUGHPUT</span><b id="loginThroughput">840 Mbps</b></div>
-          <div class="guardian-stat"><span>PACKET LOSS</span><b id="loginPacketLoss">0.02%</b></div>
-          <div class="guardian-stat"><span>ACTIVE NODES</span><b id="loginNodes">128</b></div>
-        </div>
-        <div class="guardian-metric-note">DECORATIVE NETWORK VISUALIZATION · SOC-SQM</div>
-      </section>
-      <section class="login-card" aria-labelledby="loginTitle">
-        <div class="login-card-top"><span>● SECURE ACCESS TERMINAL</span><span class="lock-icon">⌑</span></div>
-        <div class="login-card-title"><div class="login-kicker">IDENTITY VERIFICATION</div><h2 id="loginTitle">Masuk ke Dashboard</h2><p>Gunakan akun resmi untuk melanjutkan ke Network Operations Center.</p></div>
-        <form id="loginForm" class="login-form">
-          <label for="loginEmail">EMAIL ADDRESS</label>
-          <div class="login-input-wrap"><span>✉</span><input id="loginEmail" type="email" autocomplete="username" placeholder="operator@soc-sqm.com" required></div>
-          <label for="loginPassword">PASSWORD</label>
-          <div class="login-input-wrap"><span>⌑</span><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Masukkan password" required><button id="togglePassword" class="password-toggle" type="button" aria-label="Tampilkan password">SHOW</button></div>
-          <div id="loginMessage" class="login-message" role="status" aria-live="polite">Authorized personnel only.</div>
-          <button id="loginSubmit" class="login-submit" type="submit"><span>ACCESS DASHBOARD</span><b>→</b></button>
-        </form>
-        <div class="login-security"><span>◈</span> Protected by Supabase Authentication</div>
-      </section>
-    </main>
-    <footer class="guardian-footer"><span>© SOC-SQM NETWORK MONITORING</span><span>PRIVATE ACCESS <i></i></span><span>SECURE GATEWAY · V1.0</span></footer>
+    <div class="login-page">
+      <header class="login-brand">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="loginBrandGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22e6ff"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><path d="M6 22a18 18 0 0 1 36 0M12 22a12 12 0 0 1 24 0M18 21a6 6 0 0 1 12 0" fill="none" stroke="url(#loginBrandGradient)" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="21" r="2.4" fill="#22e6ff"/><path d="M24 24 17 44M24 24 31 44M19.5 35h9" fill="none" stroke="url(#loginBrandGradient)" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <div><strong>SOC·SQM</strong><small>SERVICE OPERATION CENTER</small></div>
+      </header>
+      <div class="login-tag"><h3>NETWORK OPERATIONS CENTER</h3><p>SECURE MONITORING ENVIRONMENT</p></div>
+      <svg class="login-satellite" viewBox="0 0 140 80" aria-hidden="true"><g stroke="#8ec5ff" stroke-width="1"><rect x="4" y="30" width="44" height="20" fill="#1e4fd8"/><path d="M16 30v20M28 30v20M40 30v20M4 40h44" fill="none"/><rect x="92" y="30" width="44" height="20" fill="#1e4fd8"/><path d="M104 30v20M116 30v20M128 30v20M92 40h44" fill="none"/><path d="M48 40h8M84 40h8" fill="none"/><rect x="56" y="26" width="28" height="28" rx="4" fill="#cfe2ff"/><circle cx="70" cy="40" r="6" fill="#0a1a40" stroke="#22e6ff"/><path d="M70 26V14M62 14h16" fill="none"/><circle cx="70" cy="11" r="2.5" fill="#22ff9c"/></g></svg>
+      <main class="login-layout">
+        <section class="login-visual" aria-label="Network visualization">
+          <div class="login-scene">
+            <canvas class="login-globe" id="globe" aria-label="Holographic network globe"></canvas>
+            <div class="login-chip chip-live"><i></i> LIVE TRAFFIC</div>
+            <div class="login-chip chip-nodes"><i></i> 128 NODES ONLINE</div>
+          </div>
+          <div class="login-stats">
+            <div class="login-stat"><span class="stat-icon">⌁</span><div><b id="sa">0%</b><small>Network Availability</small></div></div>
+            <div class="login-stat"><span class="stat-icon">◎</span><div><b id="st">0 Tbps</b><small>Total Traffic</small></div></div>
+            <div class="login-stat"><span class="stat-icon">⌁</span><div><b id="sl">&lt; 0 ms</b><small>Avg Latency</small></div></div>
+          </div>
+          <div class="login-visual-caption">◈ REAL-TIME NETWORK INTELLIGENCE <span>● SYSTEM ONLINE</span></div>
+        </section>
+        <section class="login-card" aria-labelledby="loginTitle">
+          <i class="login-corner corner-top"></i><i class="login-corner corner-bottom"></i>
+          <div class="login-card-top"><span>◈ SECURE ACCESS TERMINAL</span><span class="login-lock">⌑</span></div>
+          <div class="login-card-title"><div class="login-kicker">IDENTITY VERIFICATION</div><h2 id="loginTitle">Welcome <em>Back</em></h2><p>Enter your authorized account to continue.</p></div>
+          <form id="loginForm" class="login-form" novalidate>
+            <label for="loginEmail">EMAIL ADDRESS</label>
+            <div class="login-input-wrap"><span aria-hidden="true">✉</span><input id="loginEmail" type="email" autocomplete="username" placeholder="operator@soc-sqm.com" required></div>
+            <label for="loginPassword">PASSWORD</label>
+            <div class="login-input-wrap"><span aria-hidden="true">⌑</span><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required><button id="togglePassword" class="password-toggle" type="button" aria-label="Tampilkan password">SHOW</button></div>
+            <div id="loginMessage" class="login-message" role="status" aria-live="polite">Authorized personnel only.</div>
+            <button id="loginSubmit" class="login-submit" type="submit"><span>ACCESS DASHBOARD</span><b>→</b></button>
+          </form>
+          <div class="login-security"><span>◈</span> Protected by Supabase Authentication</div>
+        </section>
+      </main>
+      <footer class="login-footer"><span>© SOC·SQM NETWORK MONITORING</span><span>PRIVATE ACCESS <i></i></span><span>SECURE GATEWAY · V1.0</span></footer>
+    </div>
   </section>
   <div class="app-shell" id="appShell" hidden>
     <aside class="sidebar">
