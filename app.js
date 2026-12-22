@@ -287,6 +287,7 @@ function renderMap(){
  document.getElementById('regionChartLegend').innerHTML=`<span><i class="legend-swatch old"></i>${pretty(previousFrom)} — ${pretty(previousTo)}</span><span><i class="legend-swatch new"></i>${pretty(from)} — ${pretty(to)}</span>`;
  if(charts.regionComparison)charts.regionComparison.destroy();
  charts.regionComparison=new Chart(document.getElementById('regionComparisonChart'),{type:'bar',data:{labels,datasets:[{label:`${pretty(previousFrom)} — ${pretty(previousTo)}`,data:valuesA,backgroundColor:'#718ba8',borderRadius:3,barPercentage:.78,categoryPercentage:.68},{label:`${pretty(from)} — ${pretty(to)}`,data:valuesB,backgroundColor:'#168fff',borderRadius:3,barPercentage:.78,categoryPercentage:.68}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.raw===null?'Tidak ada data':fmtValue(c.raw)+' '+unit}`}}},scales:{x:{ticks:{color:'#91b6d3',maxRotation:0,minRotation:0,font:{size:10}},grid:{display:false}},y:{beginAtZero:true,ticks:{color:'#7299ba',maxTicksLimit:5},grid:{color:'rgba(41,94,130,.22)'}}}}});
+ renderRegionalDegradation();
 }function download(){const blob=new Blob([Papa.unparse(filtered())],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sqm_filtered_data.csv';a.click();URL.revokeObjectURL(a.href)}
 function saveModuleFilters(){moduleFilterState[dataMode]={dateFrom:dateFrom.value,dateTo:dateTo.value,period:period.value,circle:circle.value,region:region.value,branch:branch.value,kabupaten:kabupaten.value,sgwFilter:sgwFilter.value,compare:compare.checked,compareDays:compareDays.value};}
 function restoreModuleFilters(mode){const s=moduleFilterState[mode];if(!s)return;dateFrom.value=s.dateFrom;dateTo.value=s.dateTo;period.value=s.period;circle.value=s.circle;region.value=s.region;branch.value=s.branch;kabupaten.value=s.kabupaten;sgwFilter.value=s.sgwFilter;compare.checked=s.compare;compareDays.value=s.compareDays;document.getElementById('compareDateGroup').hidden=!s.compare;refreshDependent();update();}
@@ -756,6 +757,64 @@ async function loadDnsFile(){const file=document.getElementById('dnsUploadFile')
 function dnsUploadStatus(msg,type=''){const e=document.getElementById('dnsUploadStatus');e.textContent=msg;e.classList.toggle('is-error',type==='error');e.classList.toggle('is-success',type==='success');}
 async function saveDnsUpload(){if(!pendingDnsUpload)return;const b=document.getElementById('dnsConfirmUpload'),data=pendingDnsUpload.data;b.disabled=true;dnsUploadStatus('Mengirim data DNS ke Supabase...');try{const payload=data.map(r=>({event_time:r.dt.toISOString(),sgw:String(r.SGW).trim(),dns_query_delay_ms:dnsNumericOrNull(r['DNS Query Delay(ms)']),dns_query_fail_times:dnsNumericOrNull(r['DNS Query Fail Times(times)']),dns_query_success_rate:dnsNumericOrNull(r['DNS Query Success Rate(%)'])}));let inserted=0;for(let i=0;i<payload.length;i+=500){const {data:saved,error}=await supabaseClient().from('raw_data_dns').upsert(payload.slice(i,i+500),{onConflict:'event_time,sgw',ignoreDuplicates:true}).select('id');if(error)throw error;inserted+=(saved||[]).length;dnsUploadStatus('Menyimpan '+Math.min(i+500,payload.length)+' / '+payload.length+' baris DNS...');}dnsRows=await readDnsRows();pendingDnsUpload=null;document.getElementById('dnsUploadFile').value='';document.getElementById('dnsUploadPreview').hidden=true;b.disabled=true;renderDns();dnsUploadStatus('Berhasil: '+inserted.toLocaleString('id-ID')+' baris baru. Duplikat dilewati.','success');}catch(e){dnsUploadStatus('Upload DNS gagal: '+e.message,'error');b.disabled=false;}}
 function initDnsDashboard(){const min=dnsRows[0]?.dt,max=dnsRows.at(-1)?.dt;const from=document.getElementById('dnsDateFrom'),to=document.getElementById('dnsDateTo'),sgw=document.getElementById('dnsSgwFilter');if(min&&max){from.min=to.min=isoDate(min);from.max=to.max=isoDate(max);from.value=isoDate(min);to.value=isoDate(max);}['dnsDateFrom','dnsDateTo','dnsPeriod','dnsSgwFilter','dnsCompareDays'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{if(from.value&&to.value&&from.value>to.value){if(id==='dnsDateFrom')to.value=from.value;else from.value=to.value;}renderDns();}));const compareToggle=document.getElementById('dnsCompare'),compareSelect=document.getElementById('dnsCompareDays'),compareGroup=document.getElementById('dnsCompareControls');compareToggle.addEventListener('change',()=>{compareSelect.disabled=!compareToggle.checked;compareGroup.hidden=!compareToggle.checked;renderDns();});document.getElementById('dnsReset').onclick=()=>{if(min&&max){from.value=isoDate(min);to.value=isoDate(max);}document.getElementById('dnsPeriod').value='15min';compareToggle.checked=false;compareSelect.value='1';compareSelect.disabled=true;compareGroup.hidden=true;[...sgw.options].forEach(o=>o.selected=false);renderDns();};document.getElementById('dnsPreviewUpload').onclick=loadDnsFile;document.getElementById('dnsConfirmUpload').onclick=saveDnsUpload;document.getElementById('dnsDownload').onclick=()=>{const cols=['Time','SGW','DNS Query Delay(ms)','DNS Query Fail Times(times)','DNS Query Success Rate(%)'],lines=[cols.join(',')].concat(dnsFiltered().map(r=>cols.map(c=>JSON.stringify(r[c]??'')).join(',')));const a=document.createElement('a'),url=URL.createObjectURL(new Blob([lines.join('\\n')],{type:'text/csv'}));a.href=url;a.download='DNS_Raw_Data.csv';a.click();URL.revokeObjectURL(url);};renderDns();}
+
+
+function regionalMetricFlags(row,previous){
+ const cur={tcp:metricValue(row,'TCP Connection Success Rate (Included RST)(%)'),traffic:metricValue(row,'Total Traffic(Byte)'),latency:metricValue(row,'E2E Delay(ms)'),dl:metricValue(row,'Downlink TCP Packet Loss Rate(%)'),ul:metricValue(row,'Uplink TCP Packet Loss Rate(%)')};
+ const old={tcp:metricValue(previous,'TCP Connection Success Rate (Included RST)(%)'),traffic:metricValue(previous,'Total Traffic(Byte)'),latency:metricValue(previous,'E2E Delay(ms)'),dl:metricValue(previous,'Downlink TCP Packet Loss Rate(%)'),ul:metricValue(previous,'Uplink TCP Packet Loss Rate(%)')};
+ const flags=[];
+ if(cur.tcp!==null&&old.tcp!==null&&old.tcp>0&&((old.tcp-cur.tcp)/Math.abs(old.tcp))*100>=10)flags.push('TCP Success Rate');
+ if(cur.traffic!==null&&old.traffic!==null&&old.traffic>0&&((old.traffic-cur.traffic)/Math.abs(old.traffic))*100>=10)flags.push('Traffic');
+ if(cur.latency!==null&&old.latency!==null&&old.latency>0&&((cur.latency-old.latency)/Math.abs(old.latency))*100>=20)flags.push('Latency');
+ if((cur.dl!==null&&old.dl!==null&&old.dl>0&&((cur.dl-old.dl)/Math.abs(old.dl))*100>=10)||(cur.ul!==null&&old.ul!==null&&old.ul>0&&((cur.ul-old.ul)/Math.abs(old.ul))*100>=10))flags.push('Packet Loss');
+ return flags;
+}
+function renderRegionalDegradation(){
+ const host=document.getElementById('regionalDegradationBody');if(!host)return;
+ if(dataMode!=='wilayah'||!rows.length){host.innerHTML='<tr><td colspan="7">Pilih sumber data Wilayah untuk melihat ringkasan degradasi.</td></tr>';return;}
+ const byLocation=new Map();
+ rows.forEach(r=>{
+  const region=regionGroup(r.REGION);if(!region||!r.dt)return;
+  const key=[r.CIRCLE,r.REGION,r.BRANCH,r.KABUPATEN].map(v=>String(v||'').trim()).join('¦');
+  if(!byLocation.has(key))byLocation.set(key,{region,records:[]});
+  byLocation.get(key).records.push(r);
+ });
+ const latestTime=Math.max(...rows.map(r=>r.dt?.getTime()||0));
+ const latestRows=[...byLocation.values()].flatMap(group=>{
+  group.records.sort((a,b)=>a.dt-b.dt);
+  const last=group.records.filter(r=>r.dt.getTime()===latestTime).at(-1);
+  if(!last)return[];
+  const previous=[...group.records].reverse().find(r=>r.dt<last.dt&&last.dt-r.dt.getTime()<=15*60*1000+30000);
+  if(!previous)return[];
+  const flags=regionalMetricFlags(last,previous);
+  return flags.length?[{...group,last,flags,key:[last.CIRCLE,last.REGION,last.BRANCH,last.KABUPATEN].map(v=>String(v||'').trim()).join('¦')}]:[];
+ });
+ const summaries=regionMeta.map(meta=>{
+  const impacted=latestRows.filter(x=>x.region===meta.name),types=[...new Set(impacted.flatMap(x=>x.flags))];
+  let longest=0;
+  impacted.forEach(item=>{
+   const all=item.records.filter(r=>r.dt<=latestTime).sort((a,b)=>a.dt-b.dt),flagSet=new Set(item.flags);
+   for(const metric of flagSet){
+    let streak=0,expected=latestTime;
+    for(let i=all.length-1;i>=0;i--){
+     const current=all[i];if(expected-current.dt.getTime()>15*60*1000+30000)break;
+     const prev=all[i-1];if(!prev||current.dt.getTime()-prev.dt.getTime()>15*60*1000+30000)break;
+     if(regionalMetricFlags(current,prev).includes(metric)){streak++;expected=prev.dt.getTime();}else break;
+    }
+    longest=Math.max(longest,streak);
+   }
+  });
+  const typeLevel=types.length>=3?2:types.length===2?1:0;
+  const durationLevel=longest>=3?2:longest>=2?1:0;
+  const level=Math.max(typeLevel,durationLevel),status=level===2?'DEGRADED':level===1?'UNDER MONITORING':'MAINTAIN';
+  return {name:meta.name,color:meta.color,impacted:impacted.length,types,duration:longest*15,status,level};
+ });
+ const totals={degraded:summaries.filter(x=>x.level===2).length,monitoring:summaries.filter(x=>x.level===1).length,maintain:summaries.filter(x=>x.level===0).length};
+ const stamp=new Date(latestTime).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})+' WIB';
+ document.getElementById('regionalDegradationMeta').textContent='CURRENT ONLY · DATA UP TO '+stamp+' · dibandingkan dengan periode 15 menit sebelumnya';
+ document.getElementById('regionalDegradationKpis').innerHTML='<div class="rd-kpi rd-degraded"><small>DEGRADED REGIONS</small><strong>'+totals.degraded+'</strong></div><div class="rd-kpi rd-monitoring"><small>UNDER MONITORING</small><strong>'+totals.monitoring+'</strong></div><div class="rd-kpi rd-maintain"><small>MAINTAIN</small><strong>'+totals.maintain+'</strong></div><div class="rd-kpi rd-impact"><small>IMPACTED LOCATIONS</small><strong>'+latestRows.length.toLocaleString('id-ID')+'</strong></div>';
+ host.innerHTML=summaries.map(x=>'<tr><td><i class="region-dot" style="--region-color:'+x.color+'"></i><strong>'+esc(x.name)+'</strong></td><td>'+x.impacted.toLocaleString('id-ID')+'</td><td>'+ (x.types.length?x.types.map(esc).join(', '):'—')+'</td><td>'+ (x.duration?x.duration+' menit':'0 menit')+'</td><td><span class="rd-status rd-level-'+x.level+'">'+x.status+'</span></td><td>'+x.types.length+' / 4</td><td>'+ (x.level===2?'Prioritaskan investigasi KPI dan lokasi terdampak.':x.level===1?'Pantau tren pada interval berikutnya.':'Tidak ada indikasi degradasi berdasarkan aturan aktif.')+'</td></tr>').join('');
+}
 
 bindDashboardScreenshot();
 initNav();
