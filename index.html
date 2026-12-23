@@ -92,6 +92,13 @@
         <section class="kpi-grid" id="kpis"></section>
         <section class="chart-grid" id="charts"></section>
 
+        <section class="regional-degradation panel">
+          <div class="rd-heading"><div><span class="rd-kicker">CURRENT PERFORMANCE INTELLIGENCE</span><h2>REGIONAL DEGRADATION SUMMARY</h2><p id="regionalDegradationMeta">Menganalisis raw data Wilayah dari Supabase...</p></div><span class="rd-live"><i></i> LIVE ANALYSIS</span></div>
+          <div id="regionalDegradationKpis" class="rd-kpis"></div>
+          <div class="table-wrap rd-table-wrap"><table><thead><tr><th>REGION</th><th>IMPACTED LOCATIONS</th><th>BAD KPI TYPES</th><th>LONGEST DURATION</th><th>REGIONAL STATUS</th><th>KPI COUNT</th><th>RECOMMENDED ACTION</th></tr></thead><tbody id="regionalDegradationBody"><tr><td colspan="7">Menunggu data Wilayah...</td></tr></tbody></table></div>
+          <p class="rd-method">Rule: TCP Success turun ≥10%, Traffic turun ≥10%, E2E Delay naik ≥20%, atau DL/UL Packet Loss naik ≥10% dibandingkan interval sebelumnya. DL dan UL Packet Loss dihitung sebagai satu KPI. Durasi dihitung dari periode 15 menit berturut-turut. Compare D-1 hingga D-7 tidak digunakan.</p>
+        </section>
+
         <section class="table-panel panel">
           <div class="table-head"><div><h2>Detail Data <span>(Latest 500 Records)</span></h2><p>15-minute SQM monitoring records berdasarkan filter aktif</p></div><button id="downloadCsv" class="btn">⇩ Download CSV</button></div>
           <div class="table-wrap"><table><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div>
@@ -135,12 +142,7 @@
           <div class="region-section-title compare-title"><div><h2>KQI by Region</h2><span id="comparisonCaption">Current period compared with previous period</span></div><div id="regionChartLegend" class="region-chart-legend"></div></div>
           <div class="region-chart-wrap"><canvas id="regionComparisonChart"></canvas></div>
         </section>
-        <section class="regional-degradation panel">
-          <div class="rd-heading"><div><span class="rd-kicker">CURRENT PERFORMANCE INTELLIGENCE</span><h2>REGIONAL DEGRADATION SUMMARY</h2><p id="regionalDegradationMeta">Menganalisis raw data Wilayah dari Supabase...</p></div><span class="rd-live"><i></i> LIVE ANALYSIS</span></div>
-          <div id="regionalDegradationKpis" class="rd-kpis"></div>
-          <div class="table-wrap rd-table-wrap"><table><thead><tr><th>REGION</th><th>IMPACTED LOCATIONS</th><th>BAD KPI TYPES</th><th>LONGEST DURATION</th><th>REGIONAL STATUS</th><th>KPI COUNT</th><th>RECOMMENDED ACTION</th></tr></thead><tbody id="regionalDegradationBody"><tr><td colspan="7">Menunggu data Wilayah...</td></tr></tbody></table></div>
-          <p class="rd-method">Rule: TCP Success turun ≥10%, Traffic turun ≥10%, E2E Delay naik ≥20%, atau DL/UL Packet Loss naik ≥10% dibandingkan interval sebelumnya. DL dan UL Packet Loss dihitung sebagai satu KPI. Durasi dihitung dari periode 15 menit berturut-turut. Compare D-1 hingga D-7 tidak digunakan.</p>
-        </section>
+
       </section>
 
       <section id="dataView" class="view">
