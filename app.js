@@ -770,52 +770,55 @@ function regionalMetricFlags(row,previous){
  return flags;
 }
 function renderRegionalDegradation(){
- const host=document.getElementById('regionalDegradationBody');if(!host)return;
- if(dataMode!=='wilayah'||!rows.length){host.innerHTML='<tr><td colspan="7">Pilih sumber data Wilayah untuk melihat ringkasan degradasi.</td></tr>';return;}
- const byLocation=new Map();
+ const host=document.getElementById('regionalDegradationBody'),branchHost=document.getElementById('branchDegradationBody');if(!host)return;
+ if(dataMode!=='wilayah'||!rows.length){host.innerHTML='<tr><td colspan="7">Pilih sumber data Wilayah untuk melihat ringkasan degradasi.</td></tr>';if(branchHost)branchHost.innerHTML='<tr><td colspan="8">Pilih sumber data Wilayah untuk melihat ringkasan Branch.</td></tr>';return;}
+ const byLocation=new Map();let latestTime=0;
  rows.forEach(r=>{
-  const region=regionGroup(r.REGION);if(!region||!r.dt)return;
-  const key=[r.CIRCLE,r.REGION,r.BRANCH,r.KABUPATEN].map(v=>String(v||'').trim()).join('¦');
-  if(!byLocation.has(key))byLocation.set(key,{region,records:[]});
+  if(!r.dt||!Number.isFinite(r.dt.getTime()))return;
+  const stamp=r.dt.getTime();if(stamp>latestTime)latestTime=stamp;
+  const region=regionGroup(r.REGION);if(!region)return;
+  const circle=String(r.CIRCLE||'').trim(),regionName=String(r.REGION||'').trim(),branch=String(r.BRANCH||'').trim(),kabupaten=String(r.KABUPATEN||'').trim();
+  const key=[circle,regionName,branch,kabupaten].join('¦');
+  if(!byLocation.has(key))byLocation.set(key,{region,regionName,branch,circle,kabupaten,records:[]});
   byLocation.get(key).records.push(r);
  });
- const latestTime=rows.reduce((latest,r)=>{const stamp=r.dt?.getTime()||0;return stamp>latest?stamp:latest;},0);
- const latestRows=[...byLocation.values()].flatMap(group=>{
+ const latestRows=[];
+ byLocation.forEach(group=>{
   group.records.sort((a,b)=>a.dt-b.dt);
-  const last=group.records.filter(r=>r.dt.getTime()===latestTime).at(-1);
-  if(!last)return[];
+  const last=group.records[group.records.length-1];if(!last)return;
   const previous=[...group.records].reverse().find(r=>r.dt<last.dt&&last.dt-r.dt.getTime()<=15*60*1000+30000);
-  if(!previous)return[];
-  const flags=regionalMetricFlags(last,previous);
-  return flags.length?[{...group,last,flags,key:[last.CIRCLE,last.REGION,last.BRANCH,last.KABUPATEN].map(v=>String(v||'').trim()).join('¦')}]:[];
- });
- const summaries=regionMeta.map(meta=>{
-  const impacted=latestRows.filter(x=>x.region===meta.name),types=[...new Set(impacted.flatMap(x=>x.flags))];
+  if(!previous)return;
+  const flags=regionalMetricFlags(last,previous);if(!flags.length)return;
   let longest=0;
-  impacted.forEach(item=>{
-   const all=item.records.filter(r=>r.dt<=latestTime).sort((a,b)=>a.dt-b.dt),flagSet=new Set(item.flags);
-   for(const metric of flagSet){
-    let streak=0,expected=latestTime;
-    for(let i=all.length-1;i>=0;i--){
-     const current=all[i];if(expected-current.dt.getTime()>15*60*1000+30000)break;
-     const prev=all[i-1];if(!prev||current.dt.getTime()-prev.dt.getTime()>15*60*1000+30000)break;
-     if(regionalMetricFlags(current,prev).includes(metric)){streak++;expected=prev.dt.getTime();}else break;
-    }
-    longest=Math.max(longest,streak);
+  flags.forEach(metric=>{
+   let streak=0,expected=last.dt.getTime();
+   for(let i=group.records.length-1;i>=0;i--){
+    const current=group.records[i],stamp=current.dt.getTime();
+    if(stamp>expected||expected-stamp>15*60*1000+30000)continue;
+    const prev=group.records[i-1];if(!prev||stamp-prev.dt.getTime()>15*60*1000+30000)break;
+    if(regionalMetricFlags(current,prev).includes(metric)){streak++;expected=prev.dt.getTime();}else break;
    }
+   longest=Math.max(longest,streak);
   });
-  const typeLevel=types.length>=3?2:types.length===2?1:0;
-  const durationLevel=longest>=3?2:longest>=2?1:0;
-  const level=Math.max(typeLevel,durationLevel),status=level===2?'DEGRADED':level===1?'UNDER MONITORING':'MAINTAIN';
-  return {name:meta.name,color:meta.color,impacted:impacted.length,types,duration:longest*15,status,level};
+  latestRows.push({...group,last,flags,duration:longest});
  });
- const totals={degraded:summaries.filter(x=>x.level===2).length,monitoring:summaries.filter(x=>x.level===1).length,maintain:summaries.filter(x=>x.level===0).length};
+ const summarize=(items,name,color)=>{
+  const types=[...new Set(items.flatMap(x=>x.flags))],longest=items.reduce((n,x)=>Math.max(n,x.duration),0);
+  const typeLevel=types.length>=3?2:types.length===2?1:0,durationLevel=longest>=3?2:longest>=2?1:0,level=Math.max(typeLevel,durationLevel);
+  return {name,color,impacted:items.length,types,duration:longest*15,level,status:level===2?'DEGRADED':level===1?'UNDER MONITORING':'MAINTAIN'};
+ };
+ const regionSummaries=regionMeta.map(meta=>summarize(latestRows.filter(x=>x.region===meta.name),meta.name,meta.color));
+ const branchKeys=[...new Set(latestRows.map(x=>x.region+'¦'+(x.branch||'(Branch tidak tersedia)')))].sort((a,b)=>a.localeCompare(b));
+ const branchSummaries=branchKeys.map(key=>{const [region,branch]=key.split('¦'),meta=regionMeta.find(x=>x.name===region);return {...summarize(latestRows.filter(x=>x.region===region&&(x.branch||'(Branch tidak tersedia)')===branch),branch,meta?.color||'#36E8FF'),region};});
+ const totals={degraded:regionSummaries.filter(x=>x.level===2).length,monitoring:regionSummaries.filter(x=>x.level===1).length,maintain:regionSummaries.filter(x=>x.level===0).length};
+ const branchTotals={degraded:branchSummaries.filter(x=>x.level===2).length,monitoring:branchSummaries.filter(x=>x.level===1).length};
  const stamp=new Date(latestTime).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})+' WIB';
- document.getElementById('regionalDegradationMeta').textContent='CURRENT ONLY · DATA UP TO '+stamp+' · dibandingkan dengan periode 15 menit sebelumnya';
- document.getElementById('regionalDegradationKpis').innerHTML='<div class="rd-kpi rd-degraded"><small>DEGRADED REGIONS</small><strong>'+totals.degraded+'</strong></div><div class="rd-kpi rd-monitoring"><small>UNDER MONITORING</small><strong>'+totals.monitoring+'</strong></div><div class="rd-kpi rd-maintain"><small>MAINTAIN</small><strong>'+totals.maintain+'</strong></div><div class="rd-kpi rd-impact"><small>IMPACTED LOCATIONS</small><strong>'+latestRows.length.toLocaleString('id-ID')+'</strong></div>';
- host.innerHTML=summaries.map(x=>'<tr><td><i class="region-dot" style="--region-color:'+x.color+'"></i><strong>'+esc(x.name)+'</strong></td><td>'+x.impacted.toLocaleString('id-ID')+'</td><td>'+ (x.types.length?x.types.map(esc).join(', '):'—')+'</td><td>'+ (x.duration?x.duration+' menit':'0 menit')+'</td><td><span class="rd-status rd-level-'+x.level+'">'+x.status+'</span></td><td>'+x.types.length+' / 4</td><td>'+ (x.level===2?'Prioritaskan investigasi KPI dan lokasi terdampak.':x.level===1?'Pantau tren pada interval berikutnya.':'Tidak ada indikasi degradasi berdasarkan aturan aktif.')+'</td></tr>').join('');
+ document.getElementById('regionalDegradationMeta').textContent='CURRENT ONLY · DATA UP TO '+stamp+' · dihitung per lokasi dan Branch';
+ document.getElementById('regionalDegradationKpis').innerHTML='<div class="rd-kpi rd-degraded"><small>DEGRADED REGIONS</small><strong>'+totals.degraded+'</strong></div><div class="rd-kpi rd-monitoring"><small>UNDER MONITORING</small><strong>'+totals.monitoring+'</strong></div><div class="rd-kpi rd-maintain"><small>MAINTAIN</small><strong>'+totals.maintain+'</strong></div><div class="rd-kpi rd-impact"><small>DEGRADED BRANCHES</small><strong>'+branchTotals.degraded+'</strong></div><div class="rd-kpi rd-impact"><small>IMPACTED LOCATIONS</small><strong>'+latestRows.length.toLocaleString('id-ID')+'</strong></div>';
+ const rowHtml=x=>'<tr><td><i class="region-dot" style="--region-color:'+x.color+'"></i><strong>'+esc(x.name)+'</strong></td><td>'+x.impacted.toLocaleString('id-ID')+'</td><td>'+(x.types.length?x.types.map(esc).join(', '):'—')+'</td><td>'+(x.duration?x.duration+' menit':'0 menit')+'</td><td><span class="rd-status rd-level-'+x.level+'">'+x.status+'</span></td><td>'+x.types.length+' / 4</td><td>'+(x.level===2?'Prioritaskan investigasi KPI dan lokasi terdampak.':x.level===1?'Pantau tren pada interval berikutnya.':'Tidak ada indikasi degradasi berdasarkan aturan aktif.')+'</td></tr>';
+ host.innerHTML=regionSummaries.map(rowHtml).join('');
+ if(branchHost)branchHost.innerHTML=branchSummaries.length?branchSummaries.map(x=>'<tr><td><strong>'+esc(x.region)+'</strong></td><td><strong>'+esc(x.name)+'</strong></td><td>'+x.impacted.toLocaleString('id-ID')+'</td><td>'+(x.types.length?x.types.map(esc).join(', '):'—')+'</td><td>'+(x.duration?x.duration+' menit':'0 menit')+'</td><td><span class="rd-status rd-level-'+x.level+'">'+x.status+'</span></td><td>'+x.types.length+' / 4</td><td>'+(x.level===2?'Prioritaskan investigasi Branch.':x.level===1?'Pantau interval berikutnya.':'Tidak ada indikasi degradasi.')+'</td></tr>').join(''):'<tr><td colspan="8">Belum ada Branch dengan indikasi gangguan pada data terbaru.</td></tr>';
 }
-
 bindDashboardScreenshot();
 initNav();
 loadCsvFiles().then(payload=>{initializeDashboard(payload);}).catch(error=>{console.error('CSV ERROR:',error);const notice=document.getElementById('csvLoadNotice');if(notice){notice.hidden=false;notice.classList.add('is-warning');notice.textContent=`Data CSV belum berhasil dimuat: ${error.message}`;}document.getElementById('regionDateCaption').textContent='Network Map dapat dibuka, tetapi data belum tersedia.';});
