@@ -779,7 +779,7 @@ function renderRegionalDegradation(){
   if(!byLocation.has(key))byLocation.set(key,{region,records:[]});
   byLocation.get(key).records.push(r);
  });
- const latestTime=Math.max(...rows.map(r=>r.dt?.getTime()||0));
+ const latestTime=rows.reduce((latest,r)=>{const stamp=r.dt?.getTime()||0;return stamp>latest?stamp:latest;},0);
  const latestRows=[...byLocation.values()].flatMap(group=>{
   group.records.sort((a,b)=>a.dt-b.dt);
   const last=group.records.filter(r=>r.dt.getTime()===latestTime).at(-1);
