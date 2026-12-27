@@ -808,7 +808,7 @@ function renderRegionalDegradation(){
   return {name,color,impacted:items.length,types,duration:longest*15,level,status:level===2?'DEGRADED':level===1?'UNDER MONITORING':'MAINTAIN'};
  };
  const regionSummaries=regionMeta.map(meta=>summarize(latestRows.filter(x=>x.region===meta.name),meta.name,meta.color));
- const branchKeys=[...new Set(latestRows.map(x=>x.region+'¦'+(x.branch||'(Branch tidak tersedia)')))].sort((a,b)=>a.localeCompare(b));
+ const branchKeys=[...new Set([...byLocation.values()].map(x=>x.region+'¦'+(x.branch||'(Branch tidak tersedia)')))].sort((a,b)=>a.localeCompare(b));
  const branchSummaries=branchKeys.map(key=>{const [region,branch]=key.split('¦'),meta=regionMeta.find(x=>x.name===region);return {...summarize(latestRows.filter(x=>x.region===region&&(x.branch||'(Branch tidak tersedia)')===branch),branch,meta?.color||'#36E8FF'),region};});
  const totals={degraded:regionSummaries.filter(x=>x.level===2).length,monitoring:regionSummaries.filter(x=>x.level===1).length,maintain:regionSummaries.filter(x=>x.level===0).length};
  const branchTotals={degraded:branchSummaries.filter(x=>x.level===2).length,monitoring:branchSummaries.filter(x=>x.level===1).length};
