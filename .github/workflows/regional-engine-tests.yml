@@ -1,0 +1,26 @@
+name: Regional Degradation Engine Tests
+
+on:
+  push:
+    paths:
+      - "regional-degradation-engine.js"
+      - "regional-degradation-engine.test.js"
+      - ".github/workflows/regional-engine-tests.yml"
+  pull_request:
+    paths:
+      - "regional-degradation-engine.js"
+      - "regional-degradation-engine.test.js"
+      - ".github/workflows/regional-engine-tests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run regression tests
+        run: node --test regional-degradation-engine.test.js
