@@ -774,7 +774,7 @@ function renderRegionalDegradation(){
  const fmtPct=n=>Number(n||0).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
  const fmtDuration=n=>n?Math.floor(n/60)+'j '+(n%60)+'m':'0m';
  const metricLabels={traffic:'Traffic',tcp:'TCP Success',e2e:'E2E Delay',packetLoss:'Packet Loss'};
- const statusClass=s=>s==='DEGRADED'?2:s==='UNDER MONITORING'?1:s==='INITIAL'?0:s==='MAINTAIN'?0:-1;
+ const statusClass=s=>s==='DEGRADED'?2:s==='UNDER MONITORING'?1:s==='INITIAL'?1:s==='MAINTAIN'?0:-1;
  const regionRows=regionMeta.map(meta=>result.regions.find(x=>x.name===meta.name)).filter(Boolean);
  const totals={degraded:regionRows.filter(x=>x.status==='DEGRADED').length,monitoring:regionRows.filter(x=>x.status==='UNDER MONITORING').length,maintain:regionRows.filter(x=>x.status==='MAINTAIN').length};
  const branchRows=result.branches.slice().sort((a,b)=>regionMeta.findIndex(x=>x.name===a.region)-regionMeta.findIndex(x=>x.name===b.region)||a.name.localeCompare(b.name));
