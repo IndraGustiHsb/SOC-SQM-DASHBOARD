@@ -9,6 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="papaparse.min.js"></script>
+  <script src="regional-degradation-engine.js?v=20261228-engine"></script>
 </head>
 <body>
   <section id="loginScreen" class="login-screen" aria-labelledby="loginTitle">
@@ -95,8 +96,8 @@
         <section class="regional-degradation panel">
           <div class="rd-heading"><div><span class="rd-kicker">CURRENT PERFORMANCE INTELLIGENCE</span><h2>REGIONAL DEGRADATION SUMMARY</h2><p id="regionalDegradationMeta">Menganalisis raw data Wilayah dari Supabase...</p></div><span class="rd-live"><i></i> LIVE ANALYSIS</span></div>
           <div id="regionalDegradationKpis" class="rd-kpis"></div>
-          <div class="table-wrap rd-table-wrap"><table><thead><tr><th>REGION</th><th>IMPACTED LOCATIONS</th><th>BAD KPI TYPES</th><th>LONGEST DURATION</th><th>REGIONAL STATUS</th><th>KPI COUNT</th><th>RECOMMENDED ACTION</th></tr></thead><tbody id="regionalDegradationBody"><tr><td colspan="7">Menunggu data Wilayah...</td></tr></tbody></table></div>
-          <div class="rd-subheading"><h3>BRANCH DEGRADATION SUMMARY</h3><p>Status dan KPI dihitung secara mandiri untuk setiap Branch.</p></div><div class="table-wrap rd-table-wrap"><table><thead><tr><th>REGION</th><th>BRANCH</th><th>IMPACTED LOCATIONS</th><th>BAD KPI TYPES</th><th>LONGEST DURATION</th><th>BRANCH STATUS</th><th>KPI COUNT</th><th>RECOMMENDED ACTION</th></tr></thead><tbody id="branchDegradationBody"><tr><td colspan="8">Menunggu data Wilayah...</td></tr></tbody></table></div><p class="rd-method">Rule: TCP Success turun ≥10%, Traffic turun ≥10%, E2E Delay naik ≥20%, atau DL/UL Packet Loss naik ≥10% dibandingkan interval sebelumnya. DL dan UL Packet Loss dihitung sebagai satu KPI. Durasi dihitung dari periode 15 menit berturut-turut. Compare D-1 hingga D-7 tidak digunakan.</p>
+          <div class="table-wrap rd-table-wrap"><table><thead><tr><th>REGION</th><th>VALID LOCATIONS</th><th>IMPACTED LOCATIONS</th><th>IMPACT %</th><th>BAD KPI TYPES</th><th>LONGEST DURATION</th><th>STALE LOCATIONS</th><th>INSUFFICIENT BASELINE</th><th>TRIGGER REASON</th><th>LAST VALID DATA</th><th>REGIONAL STATUS</th></tr></thead><tbody id="regionalDegradationBody"><tr><td colspan="7">Menunggu data Wilayah...</td></tr></tbody></table></div>
+          <div class="rd-subheading"><h3>BRANCH DEGRADATION SUMMARY</h3><p>Status dan KPI dihitung secara mandiri untuk setiap Branch.</p></div><div class="table-wrap rd-table-wrap"><table><thead><tr><th>REGION</th><th>BRANCH</th><th>VALID LOCATIONS</th><th>IMPACTED LOCATIONS</th><th>IMPACT %</th><th>BAD KPI TYPES</th><th>LONGEST DURATION</th><th>STALE LOCATIONS</th><th>INSUFFICIENT BASELINE</th><th>TRIGGER REASON</th><th>LAST VALID DATA</th><th>BRANCH STATUS</th></tr></thead><tbody id="branchDegradationBody"><tr><td colspan="8">Menunggu data Wilayah...</td></tr></tbody></table></div><p class="rd-method">METODE: baseline median 4 periode sebelumnya; TCP Success turun ≥10%, Traffic turun ≥10%, E2E Delay naik ≥20%, Packet Loss naik ≥10% dari baseline (jika baseline 0%, ambang absolut ≥0,1%). INITIAL = 15 menit; UNDER MONITORING = 30 menit; DEGRADED = minimal 2 jenis KPI bermasalah ≥30 menit ATAU dampak ≥10% lokasi valid. DL dan UL Packet Loss dihitung sebagai satu jenis KPI. Data stale &gt;30 menit dan baseline tidak cukup ditampilkan terpisah, tidak dianggap MAINTAIN. Compare D-1 hingga D-7 tidak digunakan.</p>
         </section>
 
         <section class="table-panel panel">
