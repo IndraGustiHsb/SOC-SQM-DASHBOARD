@@ -30,9 +30,10 @@ function analyze(rows,options={}){const staleMs=Number.isFinite(options.staleMs)
  const dedup=new Map();rows.forEach(r=>{const t=timeOf(r);if(t===null)return;const key=locKey(r)+'¦'+t,pop=Object.values(METRICS).filter(c=>num(r[c])!==null).length,old=dedup.get(key);if(!old||pop>old.pop)dedup.set(key,{r,t,pop});});
  const groups=new Map();dedup.forEach(x=>{const k=locKey(x.r);if(!groups.has(k))groups.set(k,[]);groups.get(k).push({time:x.t,row:x.r,values:Object.fromEntries(Object.entries(METRICS).map(([k,c])=>[k,num(x.r[c])]))});});
  const locations=[...groups.values()].map(a=>{a.sort((x,y)=>x.time-y.time);const x=analyzeLocation(a,latest);x.stale=latest-x.latestTime>staleMs;return x;});
- const regions=[...new Set(locations.map(x=>String(x.row.REGION||'').trim()).filter(Boolean))].sort().map(n=>summarize(locations.filter(x=>String(x.row.REGION||'').trim()===n),n,'REGION'));
- const keys=[...new Set(locations.map(x=>String(x.row.REGION||'').trim()+'¦'+String(x.row.BRANCH||'').trim()))].sort();
- const branches=keys.map(k=>{const [region,branch]=k.split('¦');return {...summarize(locations.filter(x=>String(x.row.REGION||'').trim()===region&&String(x.row.BRANCH||'').trim()===branch),branch||'(Branch kosong)','BRANCH'),region};});
+ const regionGroupName=value=>{const v=String(value||'').toUpperCase();if(/SUMATERA/.test(v))return'Sumatera';if(/JAVA|JAKARTA/.test(v))return'Jawa';if(/KALIMANTAN/.test(v))return'Kalimantan';if(/SULAWESI/.test(v))return'Sulawesi';if(/BALI NUSRA/.test(v))return'Bali & Nusa Tenggara';if(/MAPA|PAPUA/.test(v))return'Papua';return'';};
+ const regions=['Sumatera','Jawa','Kalimantan','Sulawesi','Bali & Nusa Tenggara','Papua'].map(n=>summarize(locations.filter(x=>regionGroupName(x.row.REGION)===n),n,'REGION')).filter(x=>x.validLocations||x.staleLocations||x.insufficientBaseline);
+ const keys=[...new Set(locations.map(x=>regionGroupName(x.row.REGION)+'¦'+String(x.row.BRANCH||'').trim()).filter(k=>!k.startsWith('¦')))].sort();
+ const branches=keys.map(k=>{const [region,branch]=k.split('¦');return {...summarize(locations.filter(x=>regionGroupName(x.row.REGION)===region&&String(x.row.BRANCH||'').trim()===branch),branch||'(Branch kosong)','BRANCH'),region};});
  return{globalLatest:latest,locations,regions,branches};
 }
 return{analyze,median,isBad,PERIOD_MS,STALE_MS,BASELINE_COUNT,METRICS};
