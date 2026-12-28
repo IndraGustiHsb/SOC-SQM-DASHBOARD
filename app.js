@@ -759,65 +759,39 @@ async function saveDnsUpload(){if(!pendingDnsUpload)return;const b=document.getE
 function initDnsDashboard(){const min=dnsRows[0]?.dt,max=dnsRows.at(-1)?.dt;const from=document.getElementById('dnsDateFrom'),to=document.getElementById('dnsDateTo'),sgw=document.getElementById('dnsSgwFilter');if(min&&max){from.min=to.min=isoDate(min);from.max=to.max=isoDate(max);from.value=isoDate(min);to.value=isoDate(max);}['dnsDateFrom','dnsDateTo','dnsPeriod','dnsSgwFilter','dnsCompareDays'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{if(from.value&&to.value&&from.value>to.value){if(id==='dnsDateFrom')to.value=from.value;else from.value=to.value;}renderDns();}));const compareToggle=document.getElementById('dnsCompare'),compareSelect=document.getElementById('dnsCompareDays'),compareGroup=document.getElementById('dnsCompareControls');compareToggle.addEventListener('change',()=>{compareSelect.disabled=!compareToggle.checked;compareGroup.hidden=!compareToggle.checked;renderDns();});document.getElementById('dnsReset').onclick=()=>{if(min&&max){from.value=isoDate(min);to.value=isoDate(max);}document.getElementById('dnsPeriod').value='15min';compareToggle.checked=false;compareSelect.value='1';compareSelect.disabled=true;compareGroup.hidden=true;[...sgw.options].forEach(o=>o.selected=false);renderDns();};document.getElementById('dnsPreviewUpload').onclick=loadDnsFile;document.getElementById('dnsConfirmUpload').onclick=saveDnsUpload;document.getElementById('dnsDownload').onclick=()=>{const cols=['Time','SGW','DNS Query Delay(ms)','DNS Query Fail Times(times)','DNS Query Success Rate(%)'],lines=[cols.join(',')].concat(dnsFiltered().map(r=>cols.map(c=>JSON.stringify(r[c]??'')).join(',')));const a=document.createElement('a'),url=URL.createObjectURL(new Blob([lines.join('\\n')],{type:'text/csv'}));a.href=url;a.download='DNS_Raw_Data.csv';a.click();URL.revokeObjectURL(url);};renderDns();}
 
 
-function regionalMetricFlags(row,previous){
- const cur={tcp:metricValue(row,'TCP Connection Success Rate (Included RST)(%)'),traffic:metricValue(row,'Total Traffic(Byte)'),latency:metricValue(row,'E2E Delay(ms)'),dl:metricValue(row,'Downlink TCP Packet Loss Rate(%)'),ul:metricValue(row,'Uplink TCP Packet Loss Rate(%)')};
- const old={tcp:metricValue(previous,'TCP Connection Success Rate (Included RST)(%)'),traffic:metricValue(previous,'Total Traffic(Byte)'),latency:metricValue(previous,'E2E Delay(ms)'),dl:metricValue(previous,'Downlink TCP Packet Loss Rate(%)'),ul:metricValue(previous,'Uplink TCP Packet Loss Rate(%)')};
- const flags=[];
- if(cur.tcp!==null&&old.tcp!==null&&old.tcp>0&&((old.tcp-cur.tcp)/Math.abs(old.tcp))*100>=10)flags.push('TCP Success Rate');
- if(cur.traffic!==null&&old.traffic!==null&&old.traffic>0&&((old.traffic-cur.traffic)/Math.abs(old.traffic))*100>=10)flags.push('Traffic');
- if(cur.latency!==null&&old.latency!==null&&old.latency>0&&((cur.latency-old.latency)/Math.abs(old.latency))*100>=20)flags.push('Latency');
- if((cur.dl!==null&&old.dl!==null&&old.dl>0&&((cur.dl-old.dl)/Math.abs(old.dl))*100>=10)||(cur.ul!==null&&old.ul!==null&&old.ul>0&&((cur.ul-old.ul)/Math.abs(old.ul))*100>=10))flags.push('Packet Loss');
- return flags;
-}
 function renderRegionalDegradation(){
- const host=document.getElementById('regionalDegradationBody'),branchHost=document.getElementById('branchDegradationBody');if(!host)return;
- if(dataMode!=='wilayah'||!rows.length){host.innerHTML='<tr><td colspan="7">Pilih sumber data Wilayah untuk melihat ringkasan degradasi.</td></tr>';if(branchHost)branchHost.innerHTML='<tr><td colspan="8">Pilih sumber data Wilayah untuk melihat ringkasan Branch.</td></tr>';return;}
- const byLocation=new Map();let latestTime=0;
- rows.forEach(r=>{
-  if(!r.dt||!Number.isFinite(r.dt.getTime()))return;
-  const stamp=r.dt.getTime();if(stamp>latestTime)latestTime=stamp;
-  const region=regionGroup(r.REGION);if(!region)return;
-  const circle=String(r.CIRCLE||'').trim(),regionName=String(r.REGION||'').trim(),branch=String(r.BRANCH||'').trim(),kabupaten=String(r.KABUPATEN||'').trim();
-  const key=[circle,regionName,branch,kabupaten].join('¦');
-  if(!byLocation.has(key))byLocation.set(key,{region,regionName,branch,circle,kabupaten,records:[]});
-  byLocation.get(key).records.push(r);
- });
- const latestRows=[];
- byLocation.forEach(group=>{
-  group.records.sort((a,b)=>a.dt-b.dt);
-  const last=group.records[group.records.length-1];if(!last)return;
-  const previous=[...group.records].reverse().find(r=>r.dt<last.dt&&last.dt-r.dt.getTime()<=15*60*1000+30000);
-  if(!previous)return;
-  const flags=regionalMetricFlags(last,previous);if(!flags.length)return;
-  let longest=0;
-  flags.forEach(metric=>{
-   let streak=0,expected=last.dt.getTime();
-   for(let i=group.records.length-1;i>=0;i--){
-    const current=group.records[i],stamp=current.dt.getTime();
-    if(stamp>expected||expected-stamp>15*60*1000+30000)continue;
-    const prev=group.records[i-1];if(!prev||stamp-prev.dt.getTime()>15*60*1000+30000)break;
-    if(regionalMetricFlags(current,prev).includes(metric)){streak++;expected=prev.dt.getTime();}else break;
-   }
-   longest=Math.max(longest,streak);
-  });
-  latestRows.push({...group,last,flags,duration:longest});
- });
- const summarize=(items,name,color)=>{
-  const types=[...new Set(items.flatMap(x=>x.flags))],longest=items.reduce((n,x)=>Math.max(n,x.duration),0);
-  const typeLevel=types.length>=3?2:types.length===2?1:0,durationLevel=longest>=3?2:longest>=2?1:0,level=Math.max(typeLevel,durationLevel);
-  return {name,color,impacted:items.length,types,duration:longest*15,level,status:level===2?'DEGRADED':level===1?'UNDER MONITORING':'MAINTAIN'};
- };
- const regionSummaries=regionMeta.map(meta=>summarize(latestRows.filter(x=>x.region===meta.name),meta.name,meta.color));
- const branchKeys=[...new Set([...byLocation.values()].map(x=>x.region+'¦'+(x.branch||'(Branch tidak tersedia)')))].sort((a,b)=>a.localeCompare(b));
- const branchSummaries=branchKeys.map(key=>{const [region,branch]=key.split('¦'),meta=regionMeta.find(x=>x.name===region);return {...summarize(latestRows.filter(x=>x.region===region&&(x.branch||'(Branch tidak tersedia)')===branch),branch,meta?.color||'#36E8FF'),region};});
- const totals={degraded:regionSummaries.filter(x=>x.level===2).length,monitoring:regionSummaries.filter(x=>x.level===1).length,maintain:regionSummaries.filter(x=>x.level===0).length};
- const branchTotals={degraded:branchSummaries.filter(x=>x.level===2).length,monitoring:branchSummaries.filter(x=>x.level===1).length};
- const stamp=new Date(latestTime).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})+' WIB';
- document.getElementById('regionalDegradationMeta').textContent='CURRENT ONLY · DATA UP TO '+stamp+' · dihitung per lokasi dan Branch';
- document.getElementById('regionalDegradationKpis').innerHTML='<div class="rd-kpi rd-degraded"><small>DEGRADED REGIONS</small><strong>'+totals.degraded+'</strong></div><div class="rd-kpi rd-monitoring"><small>UNDER MONITORING</small><strong>'+totals.monitoring+'</strong></div><div class="rd-kpi rd-maintain"><small>MAINTAIN</small><strong>'+totals.maintain+'</strong></div><div class="rd-kpi rd-impact"><small>DEGRADED BRANCHES</small><strong>'+branchTotals.degraded+'</strong></div><div class="rd-kpi rd-impact"><small>IMPACTED LOCATIONS</small><strong>'+latestRows.length.toLocaleString('id-ID')+'</strong></div>';
- const rowHtml=x=>'<tr><td><i class="region-dot" style="--region-color:'+x.color+'"></i><strong>'+esc(x.name)+'</strong></td><td>'+x.impacted.toLocaleString('id-ID')+'</td><td>'+(x.types.length?x.types.map(esc).join(', '):'—')+'</td><td>'+(x.duration?x.duration+' menit':'0 menit')+'</td><td><span class="rd-status rd-level-'+x.level+'">'+x.status+'</span></td><td>'+x.types.length+' / 4</td><td>'+(x.level===2?'Prioritaskan investigasi KPI dan lokasi terdampak.':x.level===1?'Pantau tren pada interval berikutnya.':'Tidak ada indikasi degradasi berdasarkan aturan aktif.')+'</td></tr>';
- host.innerHTML=regionSummaries.map(rowHtml).join('');
- if(branchHost)branchHost.innerHTML=branchSummaries.length?branchSummaries.map(x=>'<tr><td><strong>'+esc(x.region)+'</strong></td><td><strong>'+esc(x.name)+'</strong></td><td>'+x.impacted.toLocaleString('id-ID')+'</td><td>'+(x.types.length?x.types.map(esc).join(', '):'—')+'</td><td>'+(x.duration?x.duration+' menit':'0 menit')+'</td><td><span class="rd-status rd-level-'+x.level+'">'+x.status+'</span></td><td>'+x.types.length+' / 4</td><td>'+(x.level===2?'Prioritaskan investigasi Branch.':x.level===1?'Pantau interval berikutnya.':'Tidak ada indikasi degradasi.')+'</td></tr>').join(''):'<tr><td colspan="8">Belum ada Branch dengan indikasi gangguan pada data terbaru.</td></tr>';
+ const host=document.getElementById('regionalDegradationBody'),branchHost=document.getElementById('branchDegradationBody');
+ if(!host||!branchHost)return;
+ const empty=msg=>{host.innerHTML='<tr><td colspan="11">'+esc(msg)+'</td></tr>';branchHost.innerHTML='<tr><td colspan="12">'+esc(msg)+'</td></tr>';};
+ if(dataMode!=='wilayah'){empty('Ringkasan Regional dan Branch hanya tersedia pada sumber data Wilayah.');return;}
+ const engine=window.SOCRegionalDegradationEngine;
+ if(!engine||typeof engine.analyze!=='function'){empty('Mesin Regional Degradation belum berhasil dimuat. Muat ulang halaman (Ctrl + F5).');return;}
+ if(!rows.length){empty('Belum ada raw data Wilayah.');return;}
+ const result=engine.analyze(rows);
+ if(!result.locations.length){empty('Tidak ada timestamp atau lokasi valid untuk dianalisis.');return;}
+ const regionColors=Object.fromEntries(regionMeta.map(x=>[x.name,x.color]));
+ const dateLabel=ms=>ms?new Date(ms).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})+' WIB':'—';
+ const fmtPct=n=>Number(n||0).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+ const fmtDuration=n=>n?Math.floor(n/60)+'j '+(n%60)+'m':'0m';
+ const metricLabels={traffic:'Traffic',tcp:'TCP Success',e2e:'E2E Delay',packetLoss:'Packet Loss'};
+ const statusClass=s=>s==='DEGRADED'?2:s==='UNDER MONITORING'?1:s==='INITIAL'?0:s==='MAINTAIN'?0:-1;
+ const regionRows=regionMeta.map(meta=>result.regions.find(x=>x.name===meta.name)).filter(Boolean);
+ const totals={degraded:regionRows.filter(x=>x.status==='DEGRADED').length,monitoring:regionRows.filter(x=>x.status==='UNDER MONITORING').length,maintain:regionRows.filter(x=>x.status==='MAINTAIN').length};
+ const branchRows=result.branches.slice().sort((a,b)=>regionMeta.findIndex(x=>x.name===a.region)-regionMeta.findIndex(x=>x.name===b.region)||a.name.localeCompare(b.name));
+ const branchTotals={degraded:branchRows.filter(x=>x.status==='DEGRADED').length};
+ const totalImpacted=regionRows.reduce((n,x)=>n+x.impactedLocations,0),totalValid=regionRows.reduce((n,x)=>n+x.validLocations,0);
+ const totalStale=regionRows.reduce((n,x)=>n+x.staleLocations,0),totalInsufficient=regionRows.reduce((n,x)=>n+x.insufficientBaseline,0);
+ document.getElementById('regionalDegradationMeta').textContent='CURRENT RAW DATA ONLY · DATA UP TO '+dateLabel(result.globalLatest)+' · baseline median 4 periode · interval 15 menit · Compare tidak digunakan';
+ document.getElementById('regionalDegradationKpis').innerHTML=
+ '<div class="rd-kpi rd-degraded"><small>DEGRADED REGIONS</small><strong>'+totals.degraded+'</strong></div>'+
+ '<div class="rd-kpi rd-monitoring"><small>UNDER MONITORING</small><strong>'+totals.monitoring+'</strong></div>'+
+ '<div class="rd-kpi rd-maintain"><small>MAINTAIN</small><strong>'+totals.maintain+'</strong></div>'+
+ '<div class="rd-kpi rd-impact"><small>DEGRADED BRANCHES</small><strong>'+branchTotals.degraded+'</strong></div>'+
+ '<div class="rd-kpi rd-impact"><small>IMPACTED / VALID LOCATIONS</small><strong>'+totalImpacted.toLocaleString('id-ID')+' / '+totalValid.toLocaleString('id-ID')+'</strong></div>'+
+ '<div class="rd-kpi rd-impact"><small>STALE / INSUFFICIENT BASELINE</small><strong>'+totalStale.toLocaleString('id-ID')+' / '+totalInsufficient.toLocaleString('id-ID')+'</strong></div>';
+ const cells=x=>'<td>'+x.validLocations.toLocaleString('id-ID')+'</td><td>'+x.impactedLocations.toLocaleString('id-ID')+'</td><td>'+fmtPct(x.impactPct)+'</td><td>'+(x.badMetricTypes.length?x.badMetricTypes.map(k=>metricLabels[k]||k).join(', '):'—')+'</td><td>'+fmtDuration(x.longestDurationMinutes)+'</td><td>'+x.staleLocations.toLocaleString('id-ID')+'</td><td>'+x.insufficientBaseline.toLocaleString('id-ID')+'</td><td class="rd-trigger">'+esc(x.triggerReason)+'</td><td>'+dateLabel(x.lastValidData)+'</td><td><span class="rd-status rd-level-'+statusClass(x.status)+'">'+esc(x.status)+'</span></td>';
+ host.innerHTML=regionRows.map(x=>'<tr><td><i class="region-dot" style="--region-color:'+(regionColors[x.name]||'#36E8FF')+'"></i><strong>'+esc(x.name)+'</strong></td>'+cells(x)+'</tr>').join('')||'<tr><td colspan="11">Tidak ada Region yang dapat dipetakan.</td></tr>';
+ branchHost.innerHTML=branchRows.map(x=>'<tr><td><strong>'+esc(x.region)+'</strong></td><td><strong>'+esc(x.name)+'</strong></td>'+cells(x)+'</tr>').join('')||'<tr><td colspan="12">Belum ada Branch pada raw data Wilayah.</td></tr>';
 }
 bindDashboardScreenshot();
 initNav();
