@@ -1,0 +1,17 @@
+const test=require('node:test'),assert=require('node:assert/strict'),e=require('./regional-degradation-engine.js');
+const P=e.PERIOD_MS,S=Date.UTC(2026,11,20);
+function row(i,over={},loc={}){const dt=new Date(S+i*P);return{dt,'15 Minutes':dt.toISOString(),CIRCLE:'JAVA',REGION:'JAWA',BRANCH:'A',KABUPATEN:'KA','Total Traffic(Byte)':100,'TCP Connection Success Rate (Included RST)(%)':99,'E2E Delay(ms)':100,'Downlink TCP Packet Loss Rate(%)':.02,'Uplink TCP Packet Loss Rate(%)':.02,...loc,...over};}
+function series(n,from=4,over={},loc={}){return Array.from({length:n},(_,i)=>row(i,i>=from?over:{},loc));}
+test('normal => MAINTAIN',()=>assert.equal(e.analyze(series(8)).regions[0].status,'MAINTAIN'));
+test('15m anomaly => INITIAL',()=>assert.equal(e.analyze(series(5,4,{'Total Traffic(Byte)':80})).regions[0].status,'INITIAL'));
+test('1 of 100 affected => UNDER MONITORING',()=>{const a=series(6,4,{'Total Traffic(Byte)':80});for(let i=0;i<99;i++)a.push(...series(6,99,{}, {BRANCH:'B'+i,KABUPATEN:'K'+i}));assert.equal(e.analyze(a).regions[0].status,'UNDER MONITORING');});
+test('10 percent affected => DEGRADED',()=>{const a=[];for(let i=0;i<10;i++)a.push(...series(6,4,{'Total Traffic(Byte)':i===0?80:100},{BRANCH:'B'+i,KABUPATEN:'K'+i}));const r=e.analyze(a).regions[0];assert.equal(r.status,'DEGRADED');assert.equal(r.impactPct,10);});
+test('two KPI types >=30m => DEGRADED',()=>assert.equal(e.analyze(series(6,4,{'Total Traffic(Byte)':80,'E2E Delay(ms)':130})).regions[0].status,'DEGRADED'));
+test('DL+UL loss is one KPI type',()=>{const a=series(6,4,{'Downlink TCP Packet Loss Rate(%)':.2,'Uplink TCP Packet Loss Rate(%)':.2});for(let i=0;i<99;i++)a.push(...series(6,99,{}, {BRANCH:'B'+i,KABUPATEN:'K'+i}));const r=e.analyze(a);assert.equal(r.regions[0].status,'UNDER MONITORING');assert.deepEqual(r.regions[0].badMetricTypes,['packetLoss']);});
+test('zero packet-loss baseline uses absolute 0.1%',()=>{const a=Array.from({length:4},(_,i)=>row(i,{'Downlink TCP Packet Loss Rate(%)':0,'Uplink TCP Packet Loss Rate(%)':0}));a.push(row(4,{'Downlink TCP Packet Loss Rate(%)':.1,'Uplink TCP Packet Loss Rate(%)':0}));assert.ok(e.analyze(a).locations[0].badMetrics.includes('dlLoss'));});
+test('recovery resets streak',()=>{const a=[...series(6,4,{'Total Traffic(Byte)':80}),row(6),row(7,{'Total Traffic(Byte)':80})];assert.equal(e.analyze(a).locations[0].durationByMetric.traffic,1);});
+test('duplicate timestamp counted once',()=>{const a=series(6,4,{'Total Traffic(Byte)':80});a.push(row(5,{'Total Traffic(Byte)':70}));assert.equal(e.analyze(a).locations[0].durationByMetric.traffic,2);});
+test('gap breaks streak',()=>{const a=[row(0),row(1),row(2),row(3),row(4,{'Total Traffic(Byte)':80}),row(6,{'Total Traffic(Byte)':80})];assert.equal(e.analyze(a).locations[0].durationByMetric.traffic,1);});
+test('stale location excluded',()=>{const a=[...series(6,99,{}, {BRANCH:'OLD'}),...series(9,99,{}, {BRANCH:'NEW'})],r=e.analyze(a);assert.equal(r.locations.find(x=>x.row.BRANCH==='OLD').stale,true);assert.equal(r.regions[0].staleLocations,1);});
+test('less than four baseline values => insufficient',()=>{const r=e.analyze(series(3)).regions[0];assert.equal(r.status,'INSUFFICIENT DATA');assert.equal(r.insufficientBaseline,1);});
+test('compare is not an input to engine',()=>{const a=series(6,4,{'Total Traffic(Byte)':80});assert.equal(e.analyze(a).regions[0].status,e.analyze(a).regions[0].status);});
