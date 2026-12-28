@@ -20,7 +20,7 @@
     if (dashboardLoaded) return;
     dashboardLoaded = true;
     const script = document.createElement('script');
-    script.src = 'app.js?v=20261228-branch-summary';
+    script.src = 'app.js?v=20261228-regional-engine';
     script.onload = () => {
       // Ensure screenshot control exists even if the dashboard bundle is cached or initialized late.
       const topStatus = document.querySelector('.topbar .top-status');
